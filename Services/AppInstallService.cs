@@ -63,13 +63,13 @@ public sealed class AppInstallService : IAppInstallService
                 "Telegram Desktop", "Telegram.exe"),
             DetectProcess: "Telegram"),
         new("7zip", "7-Zip", "Архиватор 7-Zip.",
-            "https://www.7-zip.org/a/7z2408-x64.exe",
-            "7z2408-x64.exe", "/S",
+            "https://www.7-zip.org/a/7z2606-x64.exe",
+            "7z2606-x64.exe", "/S",
             DetectPath: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
                 "7-Zip", "7z.exe")),
         new("vlc", "VLC", "VLC media player.",
-            "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe",
-            "vlc-3.0.21-win64.exe", "/S",
+            "https://get.videolan.org/vlc/3.0.24/win64/vlc-3.0.24-win64.exe",
+            "vlc-3.0.24-win64.exe", "/S",
             DetectPath: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
                 "VideoLAN", "VLC", "vlc.exe"),
             DetectProcess: "vlc"),
@@ -144,6 +144,12 @@ public sealed class AppInstallService : IAppInstallService
                     throw new InvalidDataException("Скачанный файл не является Windows EXE.");
             }
             File.Move(temporary, target, overwrite: true);
+            // Discord/Squirrel cannot replace its installation while Discord.exe is still
+            // running. The catalog action is an explicit install request, so close only the
+            // stable Discord instance managed by this catalog before starting its installer.
+            if (app.Id == "discord")
+                await StopRunningDiscordAsync(progress, ct).ConfigureAwait(false);
+
             progress?.Report($"Запускаю установщик {app.Name}…");
             var psi = new ProcessStartInfo { FileName = target, Arguments = app.Arguments, UseShellExecute = true, WorkingDirectory = downloadDirectory };
             using var process = Process.Start(psi) ?? throw new InvalidOperationException("Windows не смогла запустить установщик.");
@@ -211,6 +217,77 @@ public sealed class AppInstallService : IAppInstallService
         {
             Logger.Error($"Uninstall failed: {app.Name}", ex);
             return (false, $"{app.Name}: {ex.Message}");
+        }
+    }
+
+    private static async Task StopRunningDiscordAsync(IProgress<string>? progress, CancellationToken ct)
+    {
+        var discordRoot = Path.GetFullPath(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Discord"))
+            .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+        var processes = new List<Process>();
+        foreach (var process in Process.GetProcessesByName("Discord"))
+        {
+            try
+            {
+                var executable = process.MainModule?.FileName;
+                if (string.IsNullOrWhiteSpace(executable)) { process.Dispose(); continue; }
+                var fullPath = Path.GetFullPath(executable);
+                if (!fullPath.StartsWith(discordRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    process.Dispose();
+                    continue;
+                }
+                processes.Add(process);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or
+                                       System.Security.SecurityException or IOException)
+            {
+                process.Dispose();
+                Logger.Info("Не удалось определить путь процесса Discord: " + ex.Message);
+            }
+        }
+
+        if (processes.Count == 0) return;
+
+        progress?.Report("Закрываю запущенный Discord перед установкой…");
+        try
+        {
+            foreach (var process in processes)
+            {
+                ct.ThrowIfCancellationRequested();
+                try { if (!process.HasExited) process.CloseMainWindow(); }
+                catch (InvalidOperationException) { }
+            }
+
+            // Discord may be minimized to tray and ignore WM_CLOSE. Give it a short
+            // graceful-shutdown window, then stop only the verified stable-client processes.
+            var graceful = Task.WhenAll(processes.Select(async process =>
+            {
+                try { await process.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromSeconds(5), ct).ConfigureAwait(false); }
+                catch (TimeoutException) { }
+                catch (InvalidOperationException) { }
+            }));
+            await graceful.ConfigureAwait(false);
+
+            foreach (var process in processes)
+            {
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    if (!process.HasExited)
+                    {
+                        process.Kill(entireProcessTree: true);
+                        await process.WaitForExitAsync(ct).ConfigureAwait(false);
+                    }
+                }
+                catch (InvalidOperationException) { }
+            }
+        }
+        finally
+        {
+            foreach (var process in processes) process.Dispose();
         }
     }
 
