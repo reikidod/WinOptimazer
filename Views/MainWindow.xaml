@@ -331,7 +331,7 @@
                                FontSize="11" Margin="0,8,0,2" Visibility="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"
                                Foreground="{DynamicResource TextDimBrush}"
                                ToolTip="{Binding UpdateStatus}" />
-                    <Button Content="↻" Width="40" Height="40" HorizontalAlignment="Center"
+                    <Button Width="40" Height="40" HorizontalAlignment="Center"
                             Background="Transparent" BorderThickness="0" Cursor="Hand"
                             FontSize="18" Padding="0" Margin="0,0,0,4"
                             Foreground="{DynamicResource AccentBrush}"
