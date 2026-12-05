@@ -193,12 +193,9 @@ public sealed class UiStructureTests
         Assert.Equal("Uniform", Attribute(image, "Stretch"));
 
         var app = LoadView("App.xaml");
-        Assert.Contains(Elements(app, "DrawingImage"), element =>
+        Assert.Contains(Elements(app, "BitmapImage"), element =>
             Attribute(element, "Key") == "WinOptimizerAppIcon" &&
-            Elements(element, "GeometryDrawing").Any(drawing => Attribute(drawing, "Brush") == "#06142F") &&
-            Elements(element, "GeometryDrawing").Any(drawing => Attribute(drawing, "Brush") == "#087BFF") &&
-            Elements(element, "GeometryDrawing").Any(drawing => Attribute(drawing, "Brush") == "#F0F5FF") &&
-            Elements(element, "GeometryDrawing").Count() == 5);
+            Attribute(element, "UriSource") == "pack://application:,,,/Assets/app.ico");
     }
 
     [Fact]
