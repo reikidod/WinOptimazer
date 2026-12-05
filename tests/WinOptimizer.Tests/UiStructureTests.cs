@@ -195,7 +195,7 @@ public sealed class UiStructureTests
         var app = LoadView("App.xaml");
         Assert.Contains(Elements(app, "BitmapImage"), element =>
             Attribute(element, "Key") == "WinOptimizerAppIcon" &&
-            Attribute(element, "UriSource") == "pack://application:,,,/Assets/app.ico");
+            Attribute(element, "UriSource") == "pack://application:,,,/Assets/app-icon-256.png");
     }
 
     [Fact]

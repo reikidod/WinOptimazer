@@ -10,8 +10,8 @@
                 <ResourceDictionary Source="Themes/SharedStyles.xaml" />
                 <ResourceDictionary Source="Themes/Icons.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- Единый физический ICO для окна, панели задач и логотипа внутри интерфейса. -->
-            <BitmapImage x:Key="WinOptimizerAppIcon" UriSource="pack://application:,,,/Assets/app.ico" />
+            <!-- PNG 256x256 используется WPF для чёткого отображения без искажений; ICO остаётся ресурсом EXE и установщика. -->
+            <BitmapImage x:Key="WinOptimizerAppIcon" UriSource="pack://application:,,,/Assets/app-icon-256.png" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>
