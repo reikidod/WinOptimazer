@@ -338,6 +338,7 @@
                             Command="{Binding CheckUpdateCommand}"
                             ToolTip="{Binding UpdateButtonToolTip}"
                             AutomationProperties.HelpText="Проверить обновления и установить их заменой файлов без нового Setup">
+                        <Image Source="{StaticResource IconRefresh}" Width="20" Height="20" />
                         <Button.ContextMenu>
                             <ContextMenu Style="{StaticResource DarkContextMenu}">
                                 <MenuItem Style="{StaticResource DarkMenuItem}" Header="Проверить наличие обновлений"
@@ -1402,8 +1403,13 @@
                             </Grid>
                         </Border>
                         <DockPanel Margin="6,12,0,0">
-                            <Button DockPanel.Dock="Right" Content="★ Избранные" Padding="10,5" FontSize="12"
-                                    Command="{Binding Store.RefreshFeaturedCommand}" />
+                            <Button DockPanel.Dock="Right" Padding="10,5" FontSize="12"
+                                    Command="{Binding Store.RefreshFeaturedCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Source="{StaticResource IconStar}" Width="16" Height="16" Margin="0,0,6,0" />
+                                    <TextBlock Text="Избранные" />
+                                </StackPanel>
+                            </Button>
                             <TextBlock Text="{Binding Store.StatusText}" TextWrapping="Wrap" VerticalAlignment="Center"
                                        Foreground="{DynamicResource AccentBrush}" FontSize="12.5" />
                         </DockPanel>
