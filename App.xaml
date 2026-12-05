@@ -8,6 +8,7 @@
                 <ResourceDictionary Source="Themes/DarkTheme.xaml" />
                 <ResourceDictionary Source="Themes/DarkTheme.Extras.xaml" />
                 <ResourceDictionary Source="Themes/SharedStyles.xaml" />
+                <ResourceDictionary Source="Themes/Icons.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <DrawingImage x:Key="WinOptimizerAppIcon">
                 <DrawingImage.Drawing>
