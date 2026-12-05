@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
 using WinOptimizer.Infrastructure;
@@ -10,11 +11,19 @@ namespace WinOptimizer;
 
 public partial class App : Application
 {
+    [DllImport("shell32.dll")]
+    private static extern void SHChangeNotify(uint eventId, uint flags, IntPtr item1, IntPtr item2);
+
     private Mutex? _instanceMutex;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Просим Explorer обновить кэш значков после замены версии приложения.
+        // Это безопасное уведомление оболочке, не удаляющее пользовательские данные или системный кэш вручную.
+        try { SHChangeNotify(0x08000000, 0x0000, IntPtr.Zero, IntPtr.Zero); }
+        catch (Exception ex) { Logger.Error("Обновление кэша значков Windows", ex); }
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         TaskScheduler.UnobservedTaskException += (_, args) =>
