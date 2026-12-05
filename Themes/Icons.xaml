@@ -1,0 +1,54 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Единая система контурных иконок WinOptimizer: 24 px, круглые окончания, холодный белый + синий акцент. -->
+    <Pen x:Key="IconOutlinePen" Brush="#DCE5F2" Thickness="1.8" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
+    <Pen x:Key="IconAccentPen" Brush="#4A9EFF" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
+    <DrawingImage x:Key="IconHome"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M3 10.5 L12 3 L21 10.5 M5 9.5 V21 H19 V9.5 M9 21 V14 H15 V21"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M10 10 H14 V12 H10 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconSliders"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M3 6 H21 M3 12 H21 M3 18 H21"/>
+        <GeometryDrawing Brush="#202124" Pen="{StaticResource IconAccentPen}" Geometry="M7 3.8 A2.2 2.2 0 1 0 7.01 3.8 Z M16 9.8 A2.2 2.2 0 1 0 16.01 9.8 Z M10 15.8 A2.2 2.2 0 1 0 10.01 15.8 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconTrash"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 21 H17 L18 7 M10 10 V18 M14 10 V18"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M9 4 H15"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconApps"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z"/>
+        <GeometryDrawing Brush="#4A9EFF" Geometry="M4 4 H10 V10 H4 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconStore"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M5 9 H19 L18 21 H6 Z M8 9 V7 A4 4 0 0 1 16 7 V9"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M9 13 V16 M15 13 V16"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconGamepad"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M7 8 H17 C19 8 20.5 9.5 21 12 L22 17 C22.4 19 20.2 20.5 18.5 19.2 L15 16 H9 L5.5 19.2 C3.8 20.5 1.6 19 2 17 L3 12 C3.5 9.5 5 8 7 8 Z M7 11 V15 M5 13 H9"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M16.5 12 A0.8 0.8 0 1 0 16.51 12 Z M19 14.5 A0.8 0.8 0 1 0 19.01 14.5 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconMonitor"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M3 4 H21 V17 H3 Z M12 17 V21 M8 21 H16"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M6 8 H10 M6 11 H13"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconChip"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M7 7 H17 V17 H7 Z M10 10 H14 V14 H10 Z M9 2 V7 M15 2 V7 M9 17 V22 M15 17 V22 M2 9 H7 M2 15 H7 M17 9 H22 M17 15 H22"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M10 10 H14 V14 H10 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconWrench"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M14 5 A5 5 0 0 0 20 11 L12 19 A2.5 2.5 0 0 1 8.5 15.5 L16 8 A5 5 0 0 0 14 5 Z M5 19 L8 16"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M5 19 A1.5 1.5 0 1 0 5.01 19 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconSettings"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M12 3 V5 M12 19 V21 M3 12 H5 M19 12 H21 M5.6 5.6 L7 7 M17 17 L18.4 18.4 M18.4 5.6 L17 7 M7 17 L5.6 18.4 M12 7 A5 5 0 1 0 12.01 7 Z"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M12 10 A2 2 0 1 0 12.01 10 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconGlobe"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M12 2 A10 10 0 1 0 12.01 2 Z M2.5 12 H21.5 M12 2 C6 8 6 16 12 22 M12 2 C18 8 18 16 12 22"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M4 7 H8 M16 17 H20"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="IconGitHub"><DrawingImage.Drawing><DrawingGroup>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconOutlinePen}" Geometry="M12 3 A9 9 0 0 0 9 20 V17 C6 17 6 14 5 13 M9 20 C10 19 14 19 15 20 V17 C18 17 18 14 19 13 M9 7 C10 6 14 6 15 7 M9 7 C8 9 8 11 9 13 H15 C16 11 16 9 15 7"/>
+        <GeometryDrawing Brush="Transparent" Pen="{StaticResource IconAccentPen}" Geometry="M10 13 H14"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+</ResourceDictionary>
