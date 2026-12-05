@@ -313,9 +313,10 @@ public sealed class UiStructureTests
         var document = LoadView("Views/MainWindow.xaml");
 
         Assert.Contains(Elements(document, "Button"), element =>
-            Attribute(element, "Content") == "↻" &&
             Attribute(element, "Command") == "{Binding CheckUpdateCommand}" &&
-            Attribute(element, "ToolTip") == "{Binding UpdateButtonToolTip}");
+            Attribute(element, "ToolTip") == "{Binding UpdateButtonToolTip}" &&
+            Elements(element, "Image").Any(image =>
+                Attribute(image, "Source") == "{StaticResource IconRefresh}"));
 
         Assert.DoesNotContain(Elements(document, "Button"), element =>
             Attribute(element, "Command") == "{Binding DownloadLatestVersionCommand}");
