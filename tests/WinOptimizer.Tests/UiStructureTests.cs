@@ -195,7 +195,9 @@ public sealed class UiStructureTests
         var app = LoadView("App.xaml");
         Assert.Contains(Elements(app, "DrawingImage"), element =>
             Attribute(element, "Key") == "WinOptimizerAppIcon" &&
-            Elements(element, "GeometryDrawing").Any(drawing => Attribute(drawing, "Brush") == "#00C58E") &&
+            Elements(element, "GeometryDrawing").Any(drawing => Attribute(drawing, "Brush") == "#06142F") &&
+            Elements(element, "GeometryDrawing").Any(drawing => Attribute(drawing, "Brush") == "#087BFF") &&
+            Elements(element, "GeometryDrawing").Any(drawing => Attribute(drawing, "Brush") == "#F0F5FF") &&
             Elements(element, "GeometryDrawing").Count() == 5);
     }
 
