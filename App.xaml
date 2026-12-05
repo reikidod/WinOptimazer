@@ -10,17 +10,8 @@
                 <ResourceDictionary Source="Themes/SharedStyles.xaml" />
                 <ResourceDictionary Source="Themes/Icons.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <DrawingImage x:Key="WinOptimizerAppIcon">
-                <DrawingImage.Drawing>
-                    <DrawingGroup>
-                        <GeometryDrawing Brush="#06142F" Geometry="M0,0 H512 V512 H0 Z" />
-                        <GeometryDrawing Brush="#087BFF" Geometry="M76,206 C96,119 167,66 254,66 C310,66 357,86 397,124 L371,151 C339,121 301,105 255,105 C190,105 137,143 119,206 Z" />
-                        <GeometryDrawing Brush="#F0F5FF" Geometry="M390,124 L424,158 L446,202 L407,202 L391,171 L370,150 Z" />
-                        <GeometryDrawing Brush="#087BFF" Geometry="M75,220 L148,220 L207,331 L255,250 L300,250 L255,340 L228,397 L176,397 Z" />
-                        <GeometryDrawing Brush="#F0F5FF" Geometry="M300,250 L348,331 L401,220 L455,220 L378,397 L326,397 L276,306 Z" />
-                    </DrawingGroup>
-                </DrawingImage.Drawing>
-            </DrawingImage>
+            <!-- Единый физический ICO для окна, панели задач и логотипа внутри интерфейса. -->
+            <BitmapImage x:Key="WinOptimizerAppIcon" UriSource="pack://application:,,,/Assets/app.ico" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>
