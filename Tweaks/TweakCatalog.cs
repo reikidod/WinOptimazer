@@ -20,7 +20,13 @@ public static class TweakCatalog
     private static RegistryTweak Reg(
         string id, string title, string description, EvidenceLevel evidence, string note,
         bool reboot, string category, BackupStore backup, string? warning, params RegistryEntry[] entries) =>
-        new(new TweakInfo(id, title, description, evidence, note, reboot, warning, category), entries, backup);
+        Reg(id, title, description, evidence, note, reboot, category, backup, warning, TweakRisk.Moderate, entries);
+
+    private static RegistryTweak Reg(
+        string id, string title, string description, EvidenceLevel evidence, string note,
+        bool reboot, string category, BackupStore backup, string? warning, TweakRisk risk,
+        params RegistryEntry[] entries) =>
+        new(new TweakInfo(id, title, description, evidence, note, reboot, warning, category) { Risk = risk }, entries, backup);
 
     // Службы, которых нет в системе, не трогаем: запись Start создала бы «пустой» ключ службы.
     private static ITweak[] BrowserUpdaterTweak(BackupStore backup)
@@ -50,7 +56,7 @@ public static class TweakCatalog
                     EvidenceLevel.Reasoned, "Убирает фоновые процессы обновления; браузеры обновляются при запуске или вручную.",
                     RequiresReboot: true,
                     Warning: "Браузеры перестанут обновляться в фоне, в том числе патчами безопасности. Обновляйте их вручную.",
-                    Category: "Система"),
+                    Category: "Система") { Risk = TweakRisk.High },
                 entries, backup),
         ];
     }
@@ -421,7 +427,7 @@ public static class TweakCatalog
                 "Tom's Hardware и др.: до нескольких процентов в зависимости от игры.",
                 RequiresReboot: true,
                 Warning: "Снижает защиту. Античиты (Vanguard, FACEIT) могут требовать VBS.",
-                Category: "Система"),
+                Category: "Система") { Risk = TweakRisk.High },
             [new RegistryEntry(RegistryHive.LocalMachine, DeviceGuardKey, "EnableVirtualizationBasedSecurity", RegistryValueKind.DWord, 0)],
             backup),
 
@@ -434,7 +440,7 @@ public static class TweakCatalog
                 "Связано с VBS; прирост в играх в тех же тестах.",
                 RequiresReboot: true,
                 Warning: "Снижает защиту от вредоносных драйверов.",
-                Category: "Система"),
+                Category: "Система") { Risk = TweakRisk.High },
             [new RegistryEntry(
                 RegistryHive.LocalMachine,
                 DeviceGuardKey + @"\Scenarios\HypervisorEnforcedCodeIntegrity",
@@ -525,7 +531,7 @@ public static class TweakCatalog
                 "Меньше фоновой нагрузки и внезапных перезагрузок. Обновления безопасности придётся ставить вручную.",
                 RequiresReboot: false,
                 Warning: "Система останется без авто-патчей. Используйте только если понимаете риски.",
-                Category: "Система"),
+                Category: "Система") { Risk = TweakRisk.High },
             [
                 new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate", RegistryValueKind.DWord, 1, 0),
                 new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "AUOptions", RegistryValueKind.DWord, 1, 4),
@@ -573,7 +579,7 @@ public static class TweakCatalog
                 Warning: "Снижает сетевую защиту. Не рекомендуется без необходимости.",
                 Category: "Система",
                 GroupKey: "firewall",
-                IsGroupHeader: true),
+                IsGroupHeader: true) { Risk = TweakRisk.High },
             [
                 new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile", "EnableFirewall", RegistryValueKind.DWord, 0, 1),
                 new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile", "EnableFirewall", RegistryValueKind.DWord, 0, 1),
@@ -591,7 +597,7 @@ public static class TweakCatalog
                 RequiresReboot: false,
                 Warning: "Снижает защиту в доменной сети.",
                 Category: "Система",
-                GroupKey: "firewall"),
+                GroupKey: "firewall") { Risk = TweakRisk.High },
             [
                 new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile", "EnableFirewall", RegistryValueKind.DWord, 0, 1),
             ],
@@ -607,7 +613,7 @@ public static class TweakCatalog
                 RequiresReboot: false,
                 Warning: "Снижает защиту в домашней сети.",
                 Category: "Система",
-                GroupKey: "firewall"),
+                GroupKey: "firewall") { Risk = TweakRisk.High },
             [
                 new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile", "EnableFirewall", RegistryValueKind.DWord, 0, 1),
             ],
@@ -623,7 +629,7 @@ public static class TweakCatalog
                 RequiresReboot: false,
                 Warning: "Сильно снижает защиту в публичных сетях.",
                 Category: "Система",
-                GroupKey: "firewall"),
+                GroupKey: "firewall") { Risk = TweakRisk.High },
             [
                 new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile", "EnableFirewall", RegistryValueKind.DWord, 0, 1),
             ],
@@ -837,6 +843,7 @@ public static class TweakCatalog
             "Выключает программные заплатки Spectre и Meltdown. Может дать прирост на старых процессорах.",
             EvidenceLevel.Measured, "Прирост заметен в основном на старых процессорах без аппаратных исправлений; на новых — почти нулевой.",
             true, "Система", backup, "Снижает защиту от атак на процессор (чтение чужой памяти). Не включайте на ПК, где открываете недоверенные программы и сайты.",
+            TweakRisk.High,
             new RegistryEntry(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "FeatureSettings", RegistryValueKind.DWord, 1),
             new RegistryEntry(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "FeatureSettingsOverride", RegistryValueKind.DWord, 3),
             new RegistryEntry(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "FeatureSettingsOverrideMask", RegistryValueKind.DWord, 3)),
