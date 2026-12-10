@@ -152,4 +152,50 @@ public class UpdateDownloadSafetyTests
         Assert.Equal("0.6.193", UpdateService.NormalizeVersion("0.6.193-beta"));
     }
 
+
+    [Fact]
+    public void NormalizeSha256Digest_AcceptsGitHubDigestAndNormalizesCase()
+    {
+        const string hash = "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789";
+        Assert.Equal(hash.ToLowerInvariant(), UpdateService.NormalizeSha256Digest("sha256:" + hash));
+        Assert.Equal(hash.ToLowerInvariant(), UpdateService.NormalizeSha256Digest(hash));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("sha1:0123456789abcdef")]
+    [InlineData("sha256:xyz")]
+    [InlineData("sha256:0123456789abcdef")]
+    public void NormalizeSha256Digest_RejectsMissingOrMalformedDigest(string? digest)
+    {
+        Assert.Null(UpdateService.NormalizeSha256Digest(digest));
+    }
+
+    [Fact]
+    public void PickUpdateArchiveAssetWithDigest_PrefersWinOptimizerZipAndReturnsItsDigest()
+    {
+        var assets = new List<(string Name, string Url, string? Digest)>
+        {
+            ("WinOptimizer-Setup.exe", "https://github.com/reikidod/WinOptimazer/releases/download/v1/WinOptimizer-Setup.exe", "sha256:" + new string('a', 64)),
+            ("WinOptimizer-win-x64.zip", "https://github.com/reikidod/WinOptimazer/releases/download/v1/WinOptimizer-win-x64.zip", "sha256:" + new string('b', 64)),
+            ("notes.txt", "https://github.com/reikidod/WinOptimazer/releases/download/v1/notes.txt", null)
+        };
+
+        var selected = UpdateService.PickUpdateArchiveAssetWithDigest(assets);
+
+        Assert.Equal(assets[1].Url, selected.Url);
+        Assert.Equal(new string('b', 64), selected.Sha256);
+    }
+
+    [Fact]
+    public async Task DownloadAndInstallAsync_RejectsMissingDigestBeforeDownloading()
+    {
+        var result = await new UpdateService().DownloadAndInstallAsync(
+            "https://github.com/reikidod/WinOptimazer/releases/download/v1/WinOptimizer-win-x64.zip",
+            expectedSha256: null);
+
+        Assert.False(result.Ok);
+        Assert.Contains("SHA-256", result.Message);
+    }
 }
