@@ -23,7 +23,7 @@ public interface IUpdateService
     string DisplayVersion { get; }
     string GitHubRepo { get; }
     Task<UpdateCheckResult> CheckAsync(CancellationToken ct = default);
-    Task<(bool Ok, string Message)> DownloadAndInstallAsync(string downloadUrl, IProgress<string>? progress = null, CancellationToken ct = default);
+    Task<(bool Ok, string Message)> DownloadAndInstallAsync(string downloadUrl, IProgress<string>? progress = null, CancellationToken ct = default, string? expectedSha256 = null);
 }
 
 /// <summary>
