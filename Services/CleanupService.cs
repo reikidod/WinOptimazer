@@ -7,6 +7,8 @@ namespace WinOptimizer.Services;
 /// <param name="Bytes">Объём освобождённого (или освободимого) места.</param>
 public sealed record CleanupResult(int Files, int Skipped, long Bytes);
 
+public sealed record CleanupProgress(int Scanned, int Eligible, int Skipped, long Bytes);
+
 public interface ICleanupService
 {
     /// <summary>Считает, сколько места можно освободить. Ничего не удаляет.</summary>
@@ -14,12 +16,20 @@ public interface ICleanupService
 
     /// <summary>Удаляет подходящие временные файлы.</summary>
     CleanupResult Clean();
+
+    Task<CleanupResult> ScanAsync(
+        IProgress<CleanupProgress>? progress = null,
+        CancellationToken cancellationToken = default);
+
+    Task<CleanupResult> CleanAsync(
+        IProgress<CleanupProgress>? progress = null,
+        CancellationToken cancellationToken = default);
 }
 
 /// <summary>
 /// Очистка временных файлов. Консервативна по построению: трогает только файлы старше порога
-/// (по умолчанию сутки, чтобы не ломать установщики и программы, которые прямо сейчас работают),
-/// не заходит в ссылки (symlink/junction) и никогда не работает с корнем диска.
+/// (по умолчанию сутки), не заходит в ссылки и никогда не работает с корнем диска.
+/// Перечисляет элементы лениво, не материализуя содержимое каждой папки в памяти.
 /// </summary>
 public sealed class CleanupService : ICleanupService
 {
@@ -35,16 +45,12 @@ public sealed class CleanupService : ICleanupService
         {
             var full = Path.GetFullPath(root);
             if (string.Equals(Path.GetPathRoot(full), full, StringComparison.OrdinalIgnoreCase))
-            {
                 throw new ArgumentException($"Корень диска нельзя использовать для очистки: {root}", nameof(roots));
-            }
 
             // «C:\Temp» и «C:\Temp\» — одна папка: без нормализации файлы посчитались бы дважды.
             full = full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             if (!normalized.Contains(full, StringComparer.OrdinalIgnoreCase))
-            {
                 normalized.Add(full);
-            }
         }
 
         _roots = normalized;
@@ -58,90 +64,157 @@ public sealed class CleanupService : ICleanupService
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp"),
     ]);
 
-    public CleanupResult Scan() => Run(delete: false);
+    public CleanupResult Scan() => Run(delete: false, progress: null, CancellationToken.None);
 
-    public CleanupResult Clean() => Run(delete: true);
+    public CleanupResult Clean() => Run(delete: true, progress: null, CancellationToken.None);
 
-    private CleanupResult Run(bool delete)
+    public Task<CleanupResult> ScanAsync(
+        IProgress<CleanupProgress>? progress = null,
+        CancellationToken cancellationToken = default) =>
+        Task.Run(() => Run(delete: false, progress, cancellationToken), cancellationToken);
+
+    public Task<CleanupResult> CleanAsync(
+        IProgress<CleanupProgress>? progress = null,
+        CancellationToken cancellationToken = default) =>
+        Task.Run(() => Run(delete: true, progress, cancellationToken), cancellationToken);
+
+    private CleanupResult Run(
+        bool delete,
+        IProgress<CleanupProgress>? progress,
+        CancellationToken cancellationToken)
     {
         var files = 0;
         var skipped = 0;
+        var scanned = 0;
         long bytes = 0;
         var cutoff = DateTime.UtcNow - _minAge;
 
-        foreach (var root in _roots.Where(Directory.Exists))
+        void ReportProgress() =>
+            progress?.Report(new CleanupProgress(scanned, files, skipped, bytes));
+
+        void ReportIfNeeded()
         {
-            Walk(new DirectoryInfo(root), isRoot: true);
+            if (scanned % 32 == 0)
+                ReportProgress();
         }
 
+        try
+        {
+            foreach (var root in _roots)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (Directory.Exists(root))
+                    Walk(new DirectoryInfo(root), isRoot: true);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            ReportProgress();
+            throw;
+        }
+
+        ReportProgress();
         return new CleanupResult(files, skipped, bytes);
 
         void Walk(DirectoryInfo directory, bool isRoot)
         {
-            List<FileSystemInfo> entries;
+            cancellationToken.ThrowIfCancellationRequested();
+
+            IEnumerable<FileSystemInfo> entries;
             try
             {
-                entries = directory.EnumerateFileSystemInfos().ToList();
+                // Enumeration is intentionally lazy: large Temp folders do not allocate a second list of all entries.
+                entries = directory.EnumerateFileSystemInfos();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 skipped++;
+                ReportIfNeeded();
                 return;
             }
 
-            foreach (var entry in entries)
+            try
             {
-                // Ссылки не разворачиваем: иначе удаление пошло бы за пределы временной папки.
-                if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                foreach (var entry in entries)
                 {
-                    skipped++;
-                    continue;
-                }
+                    cancellationToken.ThrowIfCancellationRequested();
+                    scanned++;
 
-                if (entry is DirectoryInfo subdirectory)
-                {
-                    Walk(subdirectory, isRoot: false);
-                    continue;
-                }
-
-                if (entry is not FileInfo file)
-                {
-                    continue;
-                }
-
-                try
-                {
-                    if (file.LastWriteTimeUtc > cutoff)
+                    FileAttributes attributes;
+                    try
+                    {
+                        attributes = entry.Attributes;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
                         skipped++;
+                        ReportIfNeeded();
                         continue;
                     }
 
-                    var length = file.Length;
-                    if (delete)
+                    // Ссылки не разворачиваем: иначе удаление пошло бы за пределы временной папки.
+                    if (attributes.HasFlag(FileAttributes.ReparsePoint))
                     {
-                        file.IsReadOnly = false;
-                        file.Delete();
+                        skipped++;
+                        ReportIfNeeded();
+                        continue;
                     }
 
-                    files++;
-                    bytes += length;
+                    if (entry is DirectoryInfo subdirectory)
+                    {
+                        Walk(subdirectory, isRoot: false);
+                        ReportIfNeeded();
+                        continue;
+                    }
+
+                    if (entry is not FileInfo file)
+                    {
+                        ReportIfNeeded();
+                        continue;
+                    }
+
+                    try
+                    {
+                        if (file.LastWriteTimeUtc > cutoff)
+                        {
+                            skipped++;
+                            ReportIfNeeded();
+                            continue;
+                        }
+
+                        var length = file.Length;
+                        if (delete)
+                        {
+                            file.IsReadOnly = false;
+                            file.Delete();
+                        }
+
+                        files++;
+                        bytes += length;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // Файл занят процессом или нет прав: это нормальная ситуация для временных папок.
+                        skipped++;
+                    }
+
+                    ReportIfNeeded();
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    // Файл занят процессом или нет прав: это нормальная ситуация для временных папок.
-                    skipped++;
-                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Ошибка перечисления одного каталога не должна останавливать очистку остальных корней.
+                skipped++;
+                ReportIfNeeded();
             }
 
             if (delete && !isRoot)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
                     if (!directory.EnumerateFileSystemInfos().Any())
-                    {
                         directory.Delete();
-                    }
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
@@ -159,9 +232,7 @@ public static class ByteSize
     public static string Format(long bytes)
     {
         if (bytes <= 0)
-        {
             return "0 Б";
-        }
 
         double value = bytes;
         var unit = 0;
