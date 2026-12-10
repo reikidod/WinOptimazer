@@ -57,14 +57,91 @@ public sealed class RegistryTweak : ITweak
     public void Revert()
     {
         var saved = _backup.Get(Info.Id);
-        foreach (var entry in _entries)
+        var current = CaptureCurrentState();
+        var restored = new List<RegistryEntry>();
+
+        try
         {
-            Restore(entry, FindSaved(saved, entry));
+            foreach (var entry in _entries)
+            {
+                Restore(entry, FindSaved(saved, entry));
+                restored.Add(entry);
+
+                if (!MatchesRestoredValue(RegistryAccess.Read(entry), entry, FindSaved(saved, entry)))
+                    throw new IOException($"Не удалось проверить восстановленное значение {entry.FullKey}\\\\{entry.Name}.");
+            }
+        }
+        catch (Exception revertError)
+        {
+            List<Exception>? rollbackErrors = null;
+            foreach (var entry in restored.AsEnumerable().Reverse())
+            {
+                try
+                {
+                    var previous = FindSaved(current, entry);
+                    Restore(entry, previous);
+                    if (!MatchesRestoredValue(RegistryAccess.Read(entry), entry, previous))
+                        throw new IOException($"Не удалось проверить возврат значения {entry.FullKey}\\\\{entry.Name} к состоянию до отката.");
+                }
+                catch (Exception rollbackError)
+                {
+                    Logger.Error($"Не удалось вернуть {entry.FullKey}\\\\{entry.Name} к состоянию до неудачного отката", rollbackError);
+                    (rollbackErrors ??= new List<Exception>()).Add(rollbackError);
+                }
+            }
+
+            if (rollbackErrors is { Count: > 0 })
+                throw new AggregateException("Откат твика завершился ошибкой, и восстановить все промежуточные значения не удалось.",
+                    new[] { revertError }.Concat(rollbackErrors));
+
+            throw;
         }
 
+        // Исходный бэкап удаляем только после успешного восстановления и проверки всех значений.
         _backup.Remove(Info.Id);
         RunAfterChange();
         Logger.Info($"Откатан твик {Info.Id}");
+    }
+
+    private List<SavedValue> CaptureCurrentState()
+    {
+        var result = new List<SavedValue>(_entries.Count);
+        foreach (var entry in _entries)
+        {
+            var current = RegistryAccess.Read(entry);
+            result.Add(current is { } value
+                ? new SavedValue(entry.FullKey, entry.Name, value.Kind.ToString(), RegistryAccess.Serialize(value), Existed: true)
+                : new SavedValue(entry.FullKey, entry.Name, entry.Kind.ToString(), Data: null, Existed: false));
+        }
+
+        return result;
+    }
+
+    private static bool MatchesRestoredValue(RegistryValue? actual, RegistryEntry entry, SavedValue? saved)
+    {
+        if (saved is null)
+        {
+            return entry.DefaultValue is null
+                ? actual is null
+                : MatchesRegistryValue(actual, entry.Kind, entry.DefaultValue);
+        }
+
+        if (!saved.Existed) return actual is null;
+        if (actual is not { } value) return false;
+
+        var expectedKind = Enum.Parse<RegistryValueKind>(saved.Kind);
+        return value.Kind == expectedKind &&
+               string.Equals(RegistryAccess.Serialize(value), saved.Data, StringComparison.Ordinal);
+    }
+
+    private static bool MatchesRegistryValue(RegistryValue? actual, RegistryValueKind expectedKind, object expectedValue)
+    {
+        if (actual is not { } value || value.Kind != expectedKind) return false;
+
+        return string.Equals(
+            RegistryAccess.Serialize(value),
+            RegistryAccess.Serialize(new RegistryValue(expectedValue, expectedKind)),
+            StringComparison.Ordinal);
     }
 
     private List<SavedValue> BuildSnapshot()
