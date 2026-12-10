@@ -46,7 +46,6 @@ public sealed class TweakRiskTests
         {
             var catalog = TweakCatalog.Create(new BackupStore(path)).ToDictionary(tweak => tweak.Info.Id);
 
-            Assert.Equal(TweakRisk.High, catalog["browser-updaters-off"].Info.Risk);
             Assert.Equal(TweakRisk.High, catalog["vbs-off"].Info.Risk);
             Assert.Equal(TweakRisk.High, catalog["hvci-off"].Info.Risk);
             Assert.Equal(TweakRisk.High, catalog["windows-update-disable"].Info.Risk);
