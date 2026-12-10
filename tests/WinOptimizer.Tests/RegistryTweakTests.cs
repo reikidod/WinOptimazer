@@ -4,7 +4,7 @@ using Xunit;
 
 namespace WinOptimizer.Tests;
 
-public sealed class RegistryTweakTests
+public sealed class RegistryTweakTransactionalRevertTests
 {
     [Fact]
     public void Revert_WhenLaterEntryFails_RestoresAlreadyProcessedEntriesToPreRevertState()
