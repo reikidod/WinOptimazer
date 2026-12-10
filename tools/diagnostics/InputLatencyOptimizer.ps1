@@ -55,7 +55,9 @@ function Write-Log([string]$Text) {
 
 function Initialize-Root {
     New-Item -ItemType Directory -Force -Path $Root | Out-Null
-    & icacls.exe $Root /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' 2>&1 | Out-Null
+    $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    & icacls.exe $Root /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' "*$($currentSid):(OI)(CI)M" 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Не удалось настроить права доступа к каталогу InputLatency (icacls $LASTEXITCODE)." }
     if (-not (Test-Path -LiteralPath $Profile_)) { Write-DefaultProfile }
 }
 
