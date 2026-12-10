@@ -26,6 +26,59 @@ public static class AutostartService
         }
     }
 
+    public static async Task<bool> IsEnabledAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var result = await ProcessRunner.RunAsync(
+                "schtasks.exe", $"/query /tn \"{TaskName}\"",
+                timeoutMs: 15_000, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return result.ExitCode == 0;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or System.ComponentModel.Win32Exception)
+        {
+            Logger.Error("Не удалось проверить автозапуск", ex);
+            return false;
+        }
+    }
+
+    /// <summary>Асинхронно включает или выключает автозапуск без блокировки UI-потока.</summary>
+    public static async Task<(bool Ok, string Error)> SetAsync(
+        bool enable, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var exe = Environment.ProcessPath;
+            if (enable && string.IsNullOrEmpty(exe))
+                return (false, "Не удалось определить путь к программе.");
+
+            var arguments = enable
+                ? BuildCreateArguments(exe!)
+                : $"/delete /tn \"{TaskName}\" /f";
+
+            var result = await ProcessRunner.RunAsync(
+                "schtasks.exe", arguments,
+                timeoutMs: 20_000, cancellationToken: cancellationToken).ConfigureAwait(false);
+
+            if (result.ExitCode == 0)
+                return (true, "");
+
+            // Удалять нечего — для выключения это успех.
+            if (!enable && !await IsEnabledAsync(cancellationToken).ConfigureAwait(false))
+                return (true, "");
+
+            var error = string.IsNullOrWhiteSpace(result.StandardError)
+                ? $"schtasks вернул код {result.ExitCode}"
+                : result.StandardError.Trim();
+            return (false, error);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or System.ComponentModel.Win32Exception)
+        {
+            Logger.Error("Автозапуск: ошибка планировщика", ex);
+            return (false, ex.Message);
+        }
+    }
+
     /// <summary>Включает или выключает автозапуск. Возвращает false и текст ошибки при неудаче.</summary>
     public static bool Set(bool enable, out string error)
     {
