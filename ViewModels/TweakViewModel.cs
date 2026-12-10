@@ -52,6 +52,19 @@ public sealed class TweakViewModel : ObservableObject
 
     public EvidenceLevel Evidence => Tweak.Info.Evidence;
 
+    public TweakRisk Risk => Tweak.Info.Risk;
+
+    public string RiskLabel => Risk switch
+    {
+        TweakRisk.Low => "Низкий риск",
+        TweakRisk.High => "Высокий риск",
+        _ => "Средний риск",
+    };
+
+    public string? CompatibilityNote => Tweak.Info.CompatibilityNote;
+
+    public bool HasCompatibilityNote => !string.IsNullOrWhiteSpace(CompatibilityNote);
+
     public string EvidenceLabel => Tweak.Info.Evidence switch
     {
         EvidenceLevel.Measured => "Есть замеры",
@@ -68,6 +81,9 @@ public sealed class TweakViewModel : ObservableObject
             sb.AppendLine(Description);
             sb.AppendLine();
             sb.Append("Насколько помогает: ").Append(EvidenceLabel).AppendLine(".");
+            sb.Append("Риск применения: ").Append(RiskLabel).AppendLine(".");
+            if (HasCompatibilityNote)
+                sb.Append("Совместимость: ").AppendLine(CompatibilityNote);
             if (!string.IsNullOrWhiteSpace(EvidenceNote))
                 sb.AppendLine(EvidenceNote);
             if (HasWarning)
