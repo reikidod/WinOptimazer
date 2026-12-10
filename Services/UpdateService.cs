@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using WinOptimizer.Infrastructure;
@@ -13,7 +14,8 @@ public sealed record UpdateCheckResult(
     string? LatestVersion,
     string? ReleaseNotes,
     string? DownloadUrl,
-    string Message);
+    string Message,
+    string? ExpectedSha256 = null);
 
 public interface IUpdateService
 {
@@ -75,6 +77,29 @@ public sealed class UpdateService : IUpdateService
             a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
             && a.Name.Contains("WinOptimizer", StringComparison.OrdinalIgnoreCase));
         return string.IsNullOrWhiteSpace(zip.Url) ? null : zip.Url;
+    }
+
+    internal static string? NormalizeSha256Digest(string? digest)
+    {
+        if (string.IsNullOrWhiteSpace(digest)) return null;
+        digest = digest.Trim();
+        if (digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+            digest = digest["sha256:".Length..];
+
+        return Regex.IsMatch(digest, @"^[0-9a-f]{64}$", RegexOptions.IgnoreCase)
+            ? digest.ToLowerInvariant()
+            : null;
+    }
+
+    internal static (string? Url, string? Sha256) PickUpdateArchiveAssetWithDigest(
+        IReadOnlyList<(string Name, string Url, string? Digest)> assets)
+    {
+        var zip = assets.FirstOrDefault(a =>
+            a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+            && a.Name.Contains("WinOptimizer", StringComparison.OrdinalIgnoreCase));
+        return string.IsNullOrWhiteSpace(zip.Url)
+            ? (null, null)
+            : (zip.Url, NormalizeSha256Digest(zip.Digest));
     }
 
     /// <summary>
@@ -190,16 +215,21 @@ public sealed class UpdateService : IUpdateService
             var latest = NormalizeVersion(tag);
             var notes = root.TryGetProperty("body", out var body) ? body.GetString() : null;
             string? download = null;
+            string? downloadSha256 = null;
             if (root.TryGetProperty("assets", out var assets))
             {
-                var list = new List<(string Name, string Url)>();
+                var list = new List<(string Name, string Url, string? Digest)>();
                 foreach (var a in assets.EnumerateArray())
                 {
                     var name = a.GetProperty("name").GetString() ?? "";
                     var dl = a.GetProperty("browser_download_url").GetString();
-                    if (dl is not null) list.Add((name, dl));
+                    var digest = a.TryGetProperty("digest", out var digestElement)
+                        ? digestElement.GetString()
+                        : null;
+                    if (dl is not null) list.Add((name, dl, digest));
                 }
-                download = PickUpdateArchiveAsset(list);
+
+                (download, downloadSha256) = PickUpdateArchiveAssetWithDigest(list);
             }
 
             if (string.IsNullOrEmpty(latest))
@@ -213,13 +243,19 @@ public sealed class UpdateService : IUpdateService
                 ? AppSettings.BetaChannel : AppSettings.StableChannel;
             var update = IsUpdate(current, InstalledChannel, latest, latestChannel, beta);
             var label = latestChannel == AppSettings.BetaChannel ? latest + " (бета)" : latest;
-            if (update && download is not null)
+            if (update && download is not null && downloadSha256 is not null)
             {
                 var switching = CompareVersions(current, latest) >= 0;
                 return new UpdateCheckResult(true, current, latest, notes, download,
                     switching
                         ? $"Переход на стабильную версию {label} (сейчас {DisplayVersion})."
-                        : $"Доступна версия {label} (сейчас {DisplayVersion}).");
+                        : $"Доступна версия {label} (сейчас {DisplayVersion}).",
+                    downloadSha256);
+            }
+            if (update && download is not null)
+            {
+                return new UpdateCheckResult(true, current, latest, notes, null,
+                    $"Обновление {latest} найдено, но GitHub не предоставил корректный SHA-256 для ZIP. Установка заблокирована для безопасности.");
             }
             if (update)
             {
@@ -244,13 +280,17 @@ public sealed class UpdateService : IUpdateService
     }
 
     public async Task<(bool Ok, string Message)> DownloadAndInstallAsync(
-        string downloadUrl, IProgress<string>? progress = null, CancellationToken ct = default)
+        string downloadUrl, IProgress<string>? progress = null, CancellationToken ct = default, string? expectedSha256 = null)
     {
         string? temporaryDownload = null;
         try
         {
             if (!IsTrustedDownloadUrl(downloadUrl))
                 return (false, "Ссылка на обновление не принадлежит релизам WinOptimizer на GitHub.");
+
+            var normalizedSha256 = NormalizeSha256Digest(expectedSha256);
+            if (normalizedSha256 is null)
+                return (false, "Установка обновления заблокирована: нет корректного SHA-256 из GitHub Releases.");
 
             ct.ThrowIfCancellationRequested();
             Directory.CreateDirectory(AppPaths.DownloadsDirectory);
@@ -271,7 +311,20 @@ public sealed class UpdateService : IUpdateService
             }
 
             ct.ThrowIfCancellationRequested();
-            // Готовый файл заменяется только после успешной загрузки: обрыв сети не оставит битый asset.
+
+            progress?.Report("Проверяю SHA-256…");
+            await using (var verifyStream = new FileStream(
+                temporaryDownload, FileMode.Open, FileAccess.Read, FileShare.Read,
+                bufferSize: 81920, options: FileOptions.Asynchronous | FileOptions.SequentialScan))
+            {
+                var actualHash = Convert.ToHexString(await SHA256.HashDataAsync(verifyStream, ct).ConfigureAwait(false));
+                var expectedBytes = Convert.FromHexString(normalizedSha256);
+                var actualBytes = Convert.FromHexString(actualHash);
+                if (!CryptographicOperations.FixedTimeEquals(expectedBytes, actualBytes))
+                    return (false, "SHA-256 загруженного архива не совпадает с GitHub Releases. Обновление не будет установлено.");
+            }
+
+            // Файл становится доступен установщику только после успешной проверки целостности.
             File.Move(temporaryDownload, path, overwrite: true);
             temporaryDownload = null;
 
