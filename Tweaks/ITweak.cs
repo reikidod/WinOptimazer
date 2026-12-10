@@ -13,6 +13,17 @@ public enum EvidenceLevel
     NoData,
 }
 
+/// <summary>Риск для безопасности и стабильности при применении твика (не вероятность сбоя).</summary>
+public enum TweakRisk
+{
+    /// <summary>Пользовательская настройка, которую легко вернуть.</summary>
+    Low,
+    /// <summary>Меняет системное поведение; перед применением стоит прочитать описание.</summary>
+    Moderate,
+    /// <summary>Может ослабить защиту или повлиять на критичные системные функции.</summary>
+    High
+}
+
 /// <summary>Описание твика для интерфейса.</summary>
 public sealed record TweakInfo(
     string Id,
@@ -26,7 +37,14 @@ public sealed record TweakInfo(
     /// <summary>Общий ключ группы (например firewall). Дочерние скрыты, пока группа свёрнута.</summary>
     string? GroupKey = null,
     /// <summary>True — заголовок группы со стрелкой; False при GroupKey — дочерний пункт.</summary>
-    bool IsGroupHeader = false);
+    bool IsGroupHeader = false)
+{
+    /// <summary>Консервативная оценка последствий применения, отдельно от уровня доказанности эффекта.</summary>
+    public TweakRisk Risk { get; init; } = TweakRisk.Moderate;
+
+    /// <summary>Ограничения по редакции или сборке Windows, если они известны.</summary>
+    public string? CompatibilityNote { get; init; }
+}
 
 public interface ITweak
 {
