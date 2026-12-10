@@ -150,6 +150,9 @@ public static class SystemMonitorService
 {
     private static readonly object CpuLock = new();
     private static readonly CpuUsageTracker CpuTracker = new();
+    private static readonly object DriveInventoryLock = new();
+    private static IReadOnlyList<DriveSnapshot> _additionalDrivesCache = Array.Empty<DriveSnapshot>();
+    private static DateTime _additionalDrivesCapturedAtUtc = DateTime.MinValue;
     public static SystemSnapshot Collect()
     {
         var cpuAvailable = TryCollectCpuUsage(out var cpuPct);
@@ -179,13 +182,33 @@ public static class SystemMonitorService
             NetworkInterface.GetIsNetworkAvailable())
         {
             CpuAvailable = cpuAvailable,
-            AdditionalDrives = CollectAdditionalDrives(systemRoot),
+            AdditionalDrives = CollectAdditionalDrivesCached(systemRoot),
             PhysicalDiskActivity = PerformanceTelemetryService.CollectPhysicalDiskActivity(),
             GpuActivity = GpuTelemetryService.Collect(),
             TemperatureMetrics = TemperatureTelemetryService.Collect(),
             NetworkTraffic = PerformanceTelemetryService.CollectNetworkRate(),
             CapturedAt = DateTime.UtcNow,
         };
+    }
+
+    /// <summary>
+    /// Инвентаризация дополнительных томов обновляется реже основного Dashboard-снимка:
+    /// перечисление томов и чтение VolumeLabel/DriveFormat не нужны каждые две секунды.
+    /// При ошибке коллектора старый снимок сохраняется и будет повторная попытка на следующем вызове.
+    /// </summary>
+    private static IReadOnlyList<DriveSnapshot> CollectAdditionalDrivesCached(string systemRoot)
+    {
+        lock (DriveInventoryLock)
+        {
+            var now = DateTime.UtcNow;
+            if (now - _additionalDrivesCapturedAtUtc < PerformanceTelemetryPolicy.DriveInventoryRefreshInterval)
+                return _additionalDrivesCache;
+
+            var snapshot = CollectAdditionalDrives(systemRoot);
+            _additionalDrivesCache = snapshot;
+            _additionalDrivesCapturedAtUtc = now;
+            return _additionalDrivesCache;
+        }
     }
 
     /// <summary>Возвращает готовые фиксированные и съёмные диски, кроме системного.</summary>
