@@ -14,8 +14,9 @@ public enum DiagnosticToolKind
 
 /// <summary>
 /// Supplies trusted diagnostic scripts from the application assembly.
-/// Materialized copies are stored in a ProgramData directory restricted to SYSTEM
-/// and Administrators; ordinary users receive read/execute access only.
+/// Materialized copies are stored in the current user's LocalAppData directory.
+/// This avoids writing into a pre-existing ProgramData directory whose ACL intentionally
+/// grants ordinary users read/execute access only.
 /// </summary>
 internal static class DiagnosticScriptProvider
 {
@@ -43,10 +44,10 @@ internal static class DiagnosticScriptProvider
 
     internal static string MaterializeScript(DiagnosticToolKind kind)
     {
-        var programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
-        var applicationData = Path.Combine(programData, "WinOptimizer");
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var applicationData = Path.Combine(localAppData, "WinOptimizer");
         var directory = Path.Combine(applicationData, "EmbeddedDiagnostics");
-        return MaterializeScriptCore(kind, directory, protectDirectory: true);
+        return MaterializeScriptCore(kind, directory, protectDirectory: false);
     }
 
     internal static string MaterializeScriptForTests(DiagnosticToolKind kind, string directory) =>
