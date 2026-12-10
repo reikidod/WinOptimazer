@@ -20,6 +20,7 @@ public sealed class DashboardServiceTests : IDisposable
     {
         Assert.Equal(TimeSpan.FromSeconds(2), PerformanceTelemetryPolicy.DashboardRefreshInterval);
         Assert.Equal(TimeSpan.FromSeconds(15), PerformanceTelemetryPolicy.DeviceEnumerationRefreshInterval);
+        Assert.Equal(TimeSpan.FromSeconds(15), PerformanceTelemetryPolicy.DriveInventoryRefreshInterval);
         Assert.Equal(TimeSpan.FromSeconds(5), PerformanceTelemetryPolicy.TemperatureRefreshInterval);
         Assert.Equal(TimeSpan.FromSeconds(30), PerformanceTelemetryPolicy.MaximumCounterSampleGap);
         Assert.All(new[]
