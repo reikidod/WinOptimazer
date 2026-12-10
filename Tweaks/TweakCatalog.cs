@@ -26,7 +26,17 @@ public static class TweakCatalog
         string id, string title, string description, EvidenceLevel evidence, string note,
         bool reboot, string category, BackupStore backup, string? warning, TweakRisk risk,
         params RegistryEntry[] entries) =>
-        new(new TweakInfo(id, title, description, evidence, note, reboot, warning, category) { Risk = risk }, entries, backup);
+        Reg(id, title, description, evidence, note, reboot, category, backup, warning, risk, null, entries);
+
+    private static RegistryTweak Reg(
+        string id, string title, string description, EvidenceLevel evidence, string note,
+        bool reboot, string category, BackupStore backup, string? warning, TweakRisk risk,
+        string? compatibilityNote, params RegistryEntry[] entries) =>
+        new(new TweakInfo(id, title, description, evidence, note, reboot, warning, category)
+        {
+            Risk = risk,
+            CompatibilityNote = compatibilityNote
+        }, entries, backup);
 
     // Службы, которых нет в системе, не трогаем: запись Start создала бы «пустой» ключ службы.
     private static ITweak[] BrowserUpdaterTweak(BackupStore backup)
@@ -197,7 +207,7 @@ public static class TweakCatalog
                 EvidenceLevel.Reasoned,
                 "Меньше фоновых процессов ленты новостей.",
                 RequiresReboot: false,
-                Category: "Интерфейс"),
+                Category: "Интерфейс") { CompatibilityNote = "Настройка панели задач Windows 11; в Windows 10 этот переключатель не применяется." },
             [new RegistryEntry(RegistryHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarDa", RegistryValueKind.DWord, 0, 1)],
             backup),
 
@@ -813,7 +823,7 @@ public static class TweakCatalog
                 EvidenceLevel.Reasoned,
                 "Быстрое закрытие зависших окон без диспетчера задач.",
                 RequiresReboot: false,
-                Category: "Визуал"),
+                Category: "Визуал") { CompatibilityNote = "Windows 11. Microsoft добавила эту функцию в KB5032190: сборки 22621.2715 (22H2) и 22631.2715 (23H2) или новее." },
             [
                 new RegistryEntry(RegistryHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarEndTask", RegistryValueKind.DWord, 1, 0),
             ],
@@ -992,7 +1002,8 @@ public static class TweakCatalog
         Reg("news-interests-off", "Убрать «Новости и интересы»",
             "Лента новостей и погоды на панели задач отключена на уровне системы.",
             EvidenceLevel.Reasoned, "Убирает фоновую загрузку ленты на панели задач.",
-            false, "Визуал", backup, null,
+            false, "Визуал", backup, null, TweakRisk.Moderate,
+            "Поддерживает Windows 10 (Windows Feeds) и Windows 11 (Dsh policy).",
             // Windows 11: ключ Dsh защищён от записи — RegistryAccess сам выдаёт «Администраторам» права на него.
             new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", RegistryValueKind.DWord, 0),
             // Windows 10: та же лента управляется политикой Windows Feeds.
