@@ -369,6 +369,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     private string? _pendingDownloadUrl;
+    private string? _pendingDownloadSha256;
 
 
     public ICommand ApplyCommand { get; }
@@ -1169,6 +1170,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             UpdateStatus = result.Message;
             UpdateAvailable = result.UpdateAvailable && result.DownloadUrl is not null;
             _pendingDownloadUrl = result.DownloadUrl;
+            _pendingDownloadSha256 = result.ExpectedSha256;
             if (result.UpdateAvailable && result.DownloadUrl is not null)
             {
                 if (AskInstallUpdate(result))
@@ -1221,12 +1223,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private async Task ApplyUpdateAsync()
     {
-        if (_pendingDownloadUrl is null) return;
+        if (_pendingDownloadUrl is null || _pendingDownloadSha256 is null) return;
         IsBusy = true;
         try
         {
             var progress = new Progress<string>(s => UpdateStatus = s);
-            var (ok, msg) = await _updates.DownloadAndInstallAsync(_pendingDownloadUrl, progress);
+            var (ok, msg) = await _updates.DownloadAndInstallAsync(_pendingDownloadUrl, progress, expectedSha256: _pendingDownloadSha256);
             UpdateStatus = msg;
             if (!ok)
                 _dialogs.Info("Обновление", msg, DialogKind.Warning);
