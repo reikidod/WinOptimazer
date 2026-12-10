@@ -39,6 +39,7 @@ public sealed class DiagnosticScriptProviderTests
             var path = DiagnosticScriptProvider.MaterializeScriptForTests(DiagnosticToolKind.InputLatency, directory);
 
             Assert.EndsWith(Path.Combine("EmbeddedDiagnostics", "InputLatencyOptimizer.internal.ps1"), path, StringComparison.OrdinalIgnoreCase);
+            Assert.StartsWith(root, path, StringComparison.OrdinalIgnoreCase);
             Assert.True(File.Exists(path));
             Assert.Contains("param(", File.ReadAllText(path), StringComparison.Ordinal);
         }
