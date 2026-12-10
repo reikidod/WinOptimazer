@@ -35,6 +35,13 @@
                                     <TextBlock Style="{StaticResource SecondaryText}" Margin="0,6,0,0" LineHeight="21"
                                                Text="Старые файлы из папок Temp пользователя и Windows. Файлы младше суток и те, что сейчас используются, не трогаются." />
                                     <TextBlock Text="{Binding CleanupSummary}" Margin="0,8,0,0" Foreground="{DynamicResource AccentBrush}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding CleanupProgressText}" Style="{StaticResource SecondaryText}"
+                                                   VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        <Button Content="Отменить" Margin="10,0,0,0" Padding="10,4"
+                                                Command="{Binding CancelCleanupCommand}"
+                                                Visibility="{Binding IsCleanupRunning, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0">
                                     <Button Content="Проверить" Margin="0,0,8,0" Command="{Binding ScanCommand}" />
