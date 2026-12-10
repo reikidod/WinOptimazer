@@ -200,15 +200,14 @@ public sealed class SettingsViewModel : ObservableObject
 
     private async Task LoadAutostartAsync()
     {
-        _startWithWindows = await Task.Run(AutostartService.IsEnabled);
+        _startWithWindows = await AutostartService.IsEnabledAsync();
         OnPropertyChanged(nameof(StartWithWindows));
     }
 
     private async Task ApplyAutostartAsync(bool enable)
     {
-        string error = "";
-        var ok = await Task.Run(() => AutostartService.Set(enable, out error));
-        if (ok)
+        var result = await AutostartService.SetAsync(enable);
+        if (result.Ok)
         {
             Status = enable ? "Автозапуск включён: приложение откроется после входа в Windows." : "Автозапуск выключен.";
             return;
@@ -216,7 +215,7 @@ public sealed class SettingsViewModel : ObservableObject
 
         _startWithWindows = !enable;
         OnPropertyChanged(nameof(StartWithWindows));
-        Status = "Не удалось изменить автозапуск: " + error;
+        Status = "Не удалось изменить автозапуск: " + result.Error;
     }
 
     public ICommand SetScaleCommand { get; }
