@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
-$Root = "$env:ProgramData\CoreAffinity"
+$Root = Join-Path $env:LOCALAPPDATA 'WinOptimizer\CoreAffinity'
 $null = New-Item -ItemType Directory -Path $Root -Force
 $Log  = Join-Path $Root 'log.txt'
 $EnumRoot = 'Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Enum'
