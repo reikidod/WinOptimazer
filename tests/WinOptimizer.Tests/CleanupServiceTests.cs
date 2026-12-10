@@ -69,6 +69,36 @@ public sealed class CleanupServiceTests
     }
 
     [Fact]
+    public async Task ScanAsync_CanBeCanceledFromProgressCallbackDuringEnumeration()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            for (var index = 0; index < 96; index++)
+                CreateFile(root, $"old-{index:D3}.tmp", 8, DateTime.UtcNow.AddDays(-2));
+
+            using var cancellation = new CancellationTokenSource();
+            var lastScanned = 0;
+            var progress = new InlineProgress<CleanupProgress>(value =>
+            {
+                lastScanned = value.Scanned;
+                if (value.Scanned >= 32)
+                    cancellation.Cancel();
+            });
+            var service = new CleanupService([root], TimeSpan.FromHours(24));
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => service.ScanAsync(progress, cancellation.Token));
+
+            Assert.Equal(32, lastScanned);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task ScanAsync_PropagatesCancellation()
     {
         var root = CreateTemporaryDirectory();
