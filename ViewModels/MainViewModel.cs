@@ -1205,6 +1205,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             UpdateStatus = result.Message;
             UpdateAvailable = result.UpdateAvailable && result.DownloadUrl is not null;
             _pendingDownloadUrl = result.DownloadUrl;
+            _pendingDownloadSha256 = result.ExpectedSha256;
             if (result.UpdateAvailable && result.DownloadUrl is not null)
             {
                 if (AskInstallUpdate(result))
