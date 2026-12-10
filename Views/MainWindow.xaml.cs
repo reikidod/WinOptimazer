@@ -38,6 +38,7 @@ public partial class MainWindow : Window
             AppSettings.Changed -= OnSettingsChanged;
             _windowSource?.RemoveHook(WindowProc);
             _windowSource = null;
+            _viewModel.Dispose();
         };
         DataContext = viewModel;
         Loaded += OnLoaded;
