@@ -903,6 +903,23 @@
                                                         </TextBlock.Style>
                                                     </TextBlock>
                                                 </Border>
+                                                <Border Style="{StaticResource Badge}" Margin="0,0,8,4">
+                                                    <TextBlock Text="{Binding RiskLabel}" FontSize="12">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Risk}" Value="Low">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Risk}" Value="High">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
                                                 <Border Style="{StaticResource Badge}" Margin="0,0,8,4"
                                                         Visibility="{Binding RequiresRestorePoint, Converter={StaticResource BoolToVis}}">
                                                     <TextBlock Text="предложит точку восстановления" FontSize="12"
