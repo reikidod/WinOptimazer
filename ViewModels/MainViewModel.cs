@@ -952,6 +952,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         IsBusy = true;
         try
         {
+            if (!ConfirmHighRiskTweaks(changes))
+            {
+                StatusText = "Применение отменено: не подтверждены изменения высокого риска.";
+                return;
+            }
+
             if (!await EnsureRestorePointAsync(changes))
             {
                 StatusText = "Применение отменено";
@@ -989,6 +995,27 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             IsBusy = false;
         }
+    }
+
+    private bool ConfirmHighRiskTweaks(IReadOnlyList<TweakViewModel> changes)
+    {
+        var highRisk = changes
+            .Where(change => change.IsSelected && change.Risk == TweakRisk.High)
+            .ToList();
+        if (highRisk.Count == 0)
+            return true;
+
+        var list = string.Join(Environment.NewLine, highRisk.Select(item => "• " + item.Title));
+        var choice = _dialogs.Ask(
+            "Подтвердите изменения высокого риска",
+            $"Вы собираетесь применить системные изменения, которые могут ослабить защиту Windows или повлиять на критичные функции:{Environment.NewLine}{Environment.NewLine}" +
+            $"{list}{Environment.NewLine}{Environment.NewLine}" +
+            "Перед продолжением прочитайте предупреждения на карточках. Для этих изменений рекомендуется создать точку восстановления.",
+            primary: "Понимаю риск, продолжить",
+            cancel: "Отмена",
+            kind: DialogKind.Warning,
+            subtitle: "Требуется явное подтверждение");
+        return choice == DialogChoice.Primary;
     }
 
     /// <summary>Предлагает точку восстановления перед системными изменениями. False — пользователь отменил применение.</summary>
