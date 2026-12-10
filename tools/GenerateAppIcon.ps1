@@ -5,7 +5,7 @@ New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 $bitmap=New-Object System.Drawing.Bitmap(256,256,[System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $g=[System.Drawing.Graphics]::FromImage($bitmap)
 $g.SmoothingMode=[System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-$g.CompositingQuality=[System.Drawing.Drawing2D.CompositingQuality]::High
+$g.CompositingQuality=[System.Drawing.Drawing2D.CompositingQuality]::HighQuality
 $g.InterpolationMode=[System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
 $g.Clear([System.Drawing.Color]::Transparent)
 $p=New-Object System.Drawing.Drawing2D.GraphicsPath
