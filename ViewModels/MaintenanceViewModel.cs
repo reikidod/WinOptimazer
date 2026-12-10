@@ -26,6 +26,8 @@ public sealed class MaintenanceViewModel : ObservableObject
     private string? _taskSchedulerError;
     private string _taskSearchText = string.Empty;
     private string _taskStatusFilter = "Все";
+    private CancellationTokenSource? _cleanupCancellation;
+    private string _cleanupProgressText = "";
 
     public MaintenanceViewModel(ICleanupService cleanup, IStartupService startup, IDialogService dialogs, ITaskSchedulerService? taskScheduler = null)
     {
@@ -39,6 +41,7 @@ public sealed class MaintenanceViewModel : ObservableObject
 
         ScanCommand = new AsyncRelayCommand(ScanAsync, () => !IsBusy, ReportUnexpected);
         CleanCommand = new AsyncRelayCommand(CleanAsync, () => !IsBusy, ReportUnexpected);
+        CancelCleanupCommand = new RelayCommand(CancelCleanup, () => IsCleanupRunning);
         RefreshStartupCommand = new AsyncRelayCommand(LoadStartupAsync, () => !IsBusy, ReportUnexpected);
         RefreshScheduledTasksCommand = new AsyncRelayCommand(LoadScheduledTasksAsync, () => !IsBusy, ReportUnexpected);
         OpenRestoreCommand = new RelayCommand(OpenSystemRestore);
@@ -55,6 +58,8 @@ public sealed class MaintenanceViewModel : ObservableObject
     public ICommand ScanCommand { get; }
 
     public ICommand CleanCommand { get; }
+
+    public ICommand CancelCleanupCommand { get; }
 
     public ICommand RefreshStartupCommand { get; }
 
@@ -80,6 +85,16 @@ public sealed class MaintenanceViewModel : ObservableObject
         get => _cleanupSummary;
         private set => SetField(ref _cleanupSummary, value);
     }
+
+    public bool IsCleanupRunning => _cleanupCancellation is not null;
+
+    public string CleanupProgressText
+    {
+        get => _cleanupProgressText;
+        private set => SetField(ref _cleanupProgressText, value);
+    }
+
+    private void CancelCleanup() => _cleanupCancellation?.Cancel();
 
     public string? StartupError
     {
@@ -151,66 +166,82 @@ public sealed class MaintenanceViewModel : ObservableObject
         await LoadScheduledTasksAsync();
     }
 
-    private async Task ScanAsync()
-    {
-        IsBusy = true;
-        try
-        {
-            CleanupSummary = "Считаю…";
-            var result = await Task.Run(_cleanup.Scan);
-            CleanupSummary = result.Files == 0
-                ? "Нечего очищать: подходящих временных файлов нет"
-                : string.Create(CultureInfo.CurrentCulture, $"Можно освободить {ByteSize.Format(result.Bytes)} ({result.Files} файлов)");
-        }
-        catch (Exception ex) when (IsExpectedFailure(ex))
-        {
-            Logger.Error("Не удалось просканировать временные файлы", ex);
-            CleanupSummary = "Не удалось посчитать: " + ex.Message;
-        }
-        finally
-        {
-            IsBusy = false;
-        }
-    }
+    private Task ScanAsync() => RunCleanupAsync(delete: false);
 
     private async Task CleanAsync()
     {
         var choice = _dialogs.Ask(
             "Очистка временных файлов",
             $"Будут удалены временные файлы старше 24 часов из папок Temp пользователя и Windows.{Environment.NewLine}" +
-            "Файлы, которые сейчас используются программами, пропускаются.",
+            "Файлы, которые сейчас используются программами, пропускаются. Операцию можно отменить; уже удалённые файлы не восстанавливаются.",
             primary: "Очистить");
         if (choice != DialogChoice.Primary)
-        {
             return;
-        }
 
+        await RunCleanupAsync(delete: true);
+    }
+
+    private async Task RunCleanupAsync(bool delete)
+    {
+        using var cancellation = new CancellationTokenSource();
+        _cleanupCancellation = cancellation;
+        OnPropertyChanged(nameof(IsCleanupRunning));
+        CommandManager.InvalidateRequerySuggested();
         IsBusy = true;
+        CleanupProgressText = delete ? "Подготовка очистки…" : "Подготовка проверки…";
+
+        var progress = new Progress<CleanupProgress>(value =>
+        {
+            CleanupProgressText =
+                $"Просмотрено: {value.Scanned:N0}; кандидатов: {value.Eligible:N0}; " +
+                $"пропущено: {value.Skipped:N0}; объём: {ByteSize.Format(value.Bytes)}";
+        });
+
         try
         {
-            CleanupSummary = "Очищаю…";
-            var result = await Task.Run(_cleanup.Clean);
-            Logger.Info($"Очистка temp: удалено {result.Files}, освобождено {result.Bytes} байт, пропущено {result.Skipped}");
-            try
+            var result = delete
+                ? await _cleanup.CleanAsync(progress, cancellation.Token)
+                : await _cleanup.ScanAsync(progress, cancellation.Token);
+
+            if (delete)
             {
-                new OperationHistoryService().Record("Обслуживание", "Очистка временных файлов",
-                    $"Удалено: {result.Files}; освобождено: {ByteSize.Format(result.Bytes)}; пропущено: {result.Skipped}");
+                Logger.Info($"Очистка temp: удалено {result.Files}, освобождено {result.Bytes} байт, пропущено {result.Skipped}");
+                try
+                {
+                    new OperationHistoryService().Record("Обслуживание", "Очистка временных файлов",
+                        $"Удалено: {result.Files}; освобождено: {ByteSize.Format(result.Bytes)}; пропущено: {result.Skipped}");
+                }
+                catch (Exception historyError) when (historyError is IOException or UnauthorizedAccessException)
+                {
+                    Logger.Error("Не удалось записать историю очистки", historyError);
+                }
+
+                CleanupSummary = $"Освобождено {ByteSize.Format(result.Bytes)} (удалено файлов: {result.Files}, пропущено: {result.Skipped})";
             }
-            catch (Exception historyError) when (historyError is IOException or UnauthorizedAccessException)
+            else
             {
-                Logger.Error("Не удалось записать историю очистки", historyError);
+                CleanupSummary = result.Files == 0
+                    ? "Нечего очищать: подходящих временных файлов нет"
+                    : $"Можно освободить {ByteSize.Format(result.Bytes)} ({result.Files} файлов)";
             }
-            CleanupSummary = string.Create(
-                CultureInfo.CurrentCulture,
-                $"Освобождено {ByteSize.Format(result.Bytes)} (удалено файлов: {result.Files}, пропущено: {result.Skipped})");
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            Logger.Info(delete ? "Очистка временных файлов отменена пользователем" : "Проверка временных файлов отменена пользователем");
+            CleanupSummary = delete
+                ? "Очистка отменена. Часть подходящих файлов уже могла быть удалена."
+                : "Проверка отменена. Запустите её повторно для полного результата.";
         }
         catch (Exception ex) when (IsExpectedFailure(ex))
         {
-            Logger.Error("Не удалось очистить временные файлы", ex);
-            CleanupSummary = "Очистка не выполнена: " + ex.Message;
+            Logger.Error(delete ? "Не удалось очистить временные файлы" : "Не удалось просканировать временные файлы", ex);
+            CleanupSummary = (delete ? "Очистка не выполнена: " : "Не удалось посчитать: ") + ex.Message;
         }
         finally
         {
+            _cleanupCancellation = null;
+            OnPropertyChanged(nameof(IsCleanupRunning));
+            CommandManager.InvalidateRequerySuggested();
             IsBusy = false;
         }
     }
