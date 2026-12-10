@@ -71,12 +71,12 @@ public sealed class CleanupService : ICleanupService
     public Task<CleanupResult> ScanAsync(
         IProgress<CleanupProgress>? progress = null,
         CancellationToken cancellationToken = default) =>
-        Task.Run(() => Run(delete: false, progress, cancellationToken), cancellationToken);
+        Task.Run(() => Run(delete: false, progress: progress, cancellationToken: cancellationToken), cancellationToken);
 
     public Task<CleanupResult> CleanAsync(
         IProgress<CleanupProgress>? progress = null,
         CancellationToken cancellationToken = default) =>
-        Task.Run(() => Run(delete: true, progress, cancellationToken), cancellationToken);
+        Task.Run(() => Run(delete: true, progress: progress, cancellationToken: cancellationToken), cancellationToken);
 
     private CleanupResult Run(
         bool delete,
@@ -88,6 +88,7 @@ public sealed class CleanupService : ICleanupService
         var scanned = 0;
         long bytes = 0;
         var cutoff = DateTime.UtcNow - _minAge;
+        cancellationToken.ThrowIfCancellationRequested();
 
         void ReportProgress() =>
             progress?.Report(new CleanupProgress(scanned, files, skipped, bytes));
@@ -119,6 +120,23 @@ public sealed class CleanupService : ICleanupService
         void Walk(DirectoryInfo directory, bool isRoot)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            try
+            {
+                // Проверяем и сам корень: он тоже может оказаться junction/symlink.
+                if (directory.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                {
+                    skipped++;
+                    ReportIfNeeded();
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                skipped++;
+                ReportIfNeeded();
+                return;
+            }
 
             IEnumerable<FileSystemInfo> entries;
             try
