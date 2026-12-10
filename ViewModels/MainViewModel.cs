@@ -11,7 +11,7 @@ using WinOptimizer.Views;
 
 namespace WinOptimizer.ViewModels;
 
-public sealed class MainViewModel : ObservableObject
+public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private readonly IRestorePointService _restorePoints;
     private readonly ISystemInfoService _systemInfo;
@@ -25,6 +25,7 @@ public sealed class MainViewModel : ObservableObject
     private const int PerformanceHistoryCapacity = 60;
     private readonly PerformanceHistoryService _performanceHistory = new(PerformanceHistoryCapacity);
     private bool _dashboardRefreshing;
+    private bool _disposed;
     private bool _isHistoryNavigation;
     private readonly DiagnosticsService _diagnostics = new();
     private readonly OperationHistoryService _history = new();
@@ -80,7 +81,7 @@ public sealed class MainViewModel : ObservableObject
 
         // Показатели на панели обновляются сами, пока она открыта (процессор меняется каждую секунду).
         _dashboardTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = PerformanceTelemetryPolicy.DashboardRefreshInterval };
-        _dashboardTimer.Tick += async (_, _) => await RefreshDashboardQuietAsync();
+        _dashboardTimer.Tick += OnDashboardTimerTick;
         _dashboardTimer.Start();
 
         Processes.Start();
@@ -94,7 +95,7 @@ public sealed class MainViewModel : ObservableObject
         ToggleGroupCommand = new RelayCommand<TweakViewModel>(ToggleGroup);
         OpenLinkCommand = new RelayCommand<string>(OpenLink);
         CheckUpdateCommand = new AsyncRelayCommand(CheckUpdateAsync, () => !IsBusy, ReportUnexpected);
-        Settings.PropertyChanged += (_, _) => EnsurePageVisible();
+        Settings.PropertyChanged += OnSettingsPropertyChanged;
         EnsurePageVisible();
         ApplyUpdateCommand = new AsyncRelayCommand(ApplyUpdateAsync, () => !IsBusy && _pendingDownloadUrl is not null, ReportUnexpected);
         RefreshDashboardCommand = new AsyncRelayCommand(RefreshDashboardAsync, () => !IsBusy, ReportUnexpected);
@@ -1238,6 +1239,29 @@ public sealed class MainViewModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e) => EnsurePageVisible();
+
+    private async void OnDashboardTimerTick(object? sender, EventArgs e)
+    {
+        if (_disposed) return;
+        await RefreshDashboardQuietAsync();
+    }
+
+    /// <summary>Освобождает фоновые наблюдатели и подписки при закрытии главного окна.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+
+        _dashboardTimer.Stop();
+        _dashboardTimer.Tick -= OnDashboardTimerTick;
+        Settings.PropertyChanged -= OnSettingsPropertyChanged;
+        Processes.Stop();
+
+        foreach (var tweak in Tweaks)
+            tweak.PropertyChanged -= OnTweakPropertyChanged;
     }
 
     private void ReportUnexpected(Exception ex)
