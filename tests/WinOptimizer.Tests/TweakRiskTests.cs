@@ -52,6 +52,8 @@ public sealed class TweakRiskTests
             Assert.Equal(TweakRisk.High, catalog["firewall-disable-all-profiles"].Info.Risk);
             Assert.Equal(TweakRisk.High, catalog["firewall-disable-public"].Info.Risk);
             Assert.Equal(TweakRisk.High, catalog["spectre-meltdown-off"].Info.Risk);
+            Assert.Contains("Windows 11", catalog["taskbar-endtask"].Info.CompatibilityNote);
+            Assert.Contains("Windows 10", catalog["news-interests-off"].Info.CompatibilityNote);
         }
         finally
         {
