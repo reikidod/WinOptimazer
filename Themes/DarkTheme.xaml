@@ -2,20 +2,20 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:WinOptimizer.Views">
 
-    <!-- WinOptimizer "Signal" Control Center (design system v3).
+    <!-- WinOptimizer Blue Control Center — website-aligned palette.
          Layers: window (deepest) -> sidebar -> card -> card hover.
-         Brand accent = logo green #62C7ED. Used for selection, focus, primary actions, progress.
+         Brand accent = logo green #00B4F4. Used for selection, focus, primary actions, progress.
          Status colours (success / warn / danger) only for state, never decoration. -->
-    <Color x:Key="BgWindowColor">#111315</Color>
-    <Color x:Key="BgSidebarColor">#171A1C</Color>
-    <Color x:Key="BgCardColor">#1D2225</Color>
-    <Color x:Key="BgCardHoverColor">#272F33</Color>
-    <Color x:Key="BgInputColor">#15191C</Color>
-    <Color x:Key="BorderColor">#343D42</Color>
-    <Color x:Key="BorderHoverColor">#46535A</Color>
-    <Color x:Key="AccentColor">#62C7ED</Color>
-    <Color x:Key="AccentStrongColor">#176B8A</Color>
-    <Color x:Key="AccentSoftColor">#2662C7ED</Color>
+    <Color x:Key="BgWindowColor">#0D1625</Color>
+    <Color x:Key="BgSidebarColor">#111D2E</Color>
+    <Color x:Key="BgCardColor">#17263A</Color>
+    <Color x:Key="BgCardHoverColor">#20334B</Color>
+    <Color x:Key="BgInputColor">#101B2B</Color>
+    <Color x:Key="BorderColor">#2B4058</Color>
+    <Color x:Key="BorderHoverColor">#3B5875</Color>
+    <Color x:Key="AccentColor">#00B4F4</Color>
+    <Color x:Key="AccentStrongColor">#0078D4</Color>
+    <Color x:Key="AccentSoftColor">#2600B4F4</Color>
     <Color x:Key="TrackOffColor">#2A343C</Color>
 
     <SolidColorBrush x:Key="BgWindowBrush" Color="{StaticResource BgWindowColor}" />
@@ -32,13 +32,13 @@
     <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
 
     <!-- Brand keys kept for compatibility with existing pages; they follow the accent (ThemeManager overrides them per theme). -->
-    <SolidColorBrush x:Key="BrandCyanBrush" Color="#62C7ED" />
-    <SolidColorBrush x:Key="BrandRedBrush" Color="#176B8A" />
+    <SolidColorBrush x:Key="BrandCyanBrush" Color="#00B4F4" />
+    <SolidColorBrush x:Key="BrandRedBrush" Color="#0078D4" />
     <LinearGradientBrush x:Key="BrandGradientBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#62C7ED" Offset="0" />
-        <GradientStop Color="#176B8A" Offset="1" />
+        <GradientStop Color="#00B4F4" Offset="0" />
+        <GradientStop Color="#0078D4" Offset="1" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="BrandActionBrush" Color="#62C7ED" />
+    <SolidColorBrush x:Key="BrandActionBrush" Color="#00B4F4" />
 
     <!-- Compatibility resources: intentionally empty so old references stay valid. -->
     <DrawingBrush x:Key="SiteGridBrush" TileMode="None">
@@ -58,12 +58,12 @@
         <GradientStop Color="#00000000" Offset="0" />
         <GradientStop Color="#00000000" Offset="1" />
     </RadialGradientBrush>
-    <SolidColorBrush x:Key="SiteAccentButtonBrush" Color="#62C7ED" />
+    <SolidColorBrush x:Key="SiteAccentButtonBrush" Color="#00B4F4" />
 
     <!-- Text on slate surfaces (all pairs >= 4.5:1 on BgCard). -->
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F2F5F3" />
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B5C0BA" />
-    <SolidColorBrush x:Key="TextDimBrush" Color="#8E9B94" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F4F8FF" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B8C8DC" />
+    <SolidColorBrush x:Key="TextDimBrush" Color="#8FA4BD" />
 
     <SolidColorBrush x:Key="SuccessBrush" Color="#2FD49A" />
     <SolidColorBrush x:Key="WarnBrush" Color="#F0B35C" />
