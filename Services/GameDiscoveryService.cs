@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 using WinOptimizer.Infrastructure;
@@ -234,47 +236,67 @@ public sealed class GameDiscoveryService : IGameDiscoveryService
 
     private static string? FindBestExe(string root, int maxDepth = 3)
     {
+        if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return null;
+
         try
         {
-            // UE: Binaries\Win64\*Shipping*.exe
-            foreach (var binaries in Directory.EnumerateDirectories(root, "Binaries", SearchOption.AllDirectories).Take(8))
+            // Bounded breadth-first traversal avoids recursively scanning large game libraries.
+            var queue = new Queue<(string Path, int Depth)>();
+            var candidates = new List<string>();
+            queue.Enqueue((root, 0));
+
+            while (queue.Count > 0)
             {
-                foreach (var win in new[] { "Win64", "WinGDK", "Win64Shipping" })
+                var (directory, depth) = queue.Dequeue();
+                try
                 {
-                    var folder = Path.Combine(binaries, win);
-                    if (!Directory.Exists(folder)) continue;
-                    var shipping = Directory.EnumerateFiles(folder, "*Shipping*.exe").FirstOrDefault();
-                    if (shipping is not null) return shipping;
-                    var any = Directory.EnumerateFiles(folder, "*.exe")
-                        .Where(IsLikelyGameExe)
-                        .OrderByDescending(f => new FileInfo(f).Length)
-                        .FirstOrDefault();
-                    if (any is not null) return any;
+                    foreach (var file in Directory.EnumerateFiles(directory, "*.exe", SearchOption.TopDirectoryOnly))
+                    {
+                        if (!IsLikelyGameExe(file)) continue;
+                        var fileName = Path.GetFileName(file);
+                        if (directory.EndsWith("Win64", StringComparison.OrdinalIgnoreCase) &&
+                            fileName.Contains("Shipping", StringComparison.OrdinalIgnoreCase))
+                            return file;
+                        candidates.Add(file);
+                    }
+
+                    if (depth >= maxDepth) continue;
+                    foreach (var child in Directory.EnumerateDirectories(directory, "*", SearchOption.TopDirectoryOnly))
+                    {
+                        var name = Path.GetFileName(child);
+                        if (name.Equals("Windows", StringComparison.OrdinalIgnoreCase) ||
+                            name.Equals("Engine", StringComparison.OrdinalIgnoreCase) ||
+                            name.Equals("EasyAntiCheat", StringComparison.OrdinalIgnoreCase) ||
+                            name.Equals("BattlEye", StringComparison.OrdinalIgnoreCase) ||
+                            name.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        try
+                        {
+                            if ((File.GetAttributes(child) & FileAttributes.ReparsePoint) == 0)
+                                queue.Enqueue((child, depth + 1));
+                        }
+                        catch (UnauthorizedAccessException) { }
+                        catch (IOException) { }
+                    }
                 }
+                catch (UnauthorizedAccessException) { }
+                catch (IOException) { }
             }
 
-            // Cyberpunk-style bin\x64
-            foreach (var bin in new[] { @"bin\x64", @"bin\x64_dx12", "binaries", "Retail", "Binaries" })
-            {
-                var folder = Path.Combine(root, bin);
-                if (!Directory.Exists(folder)) continue;
-                var exe = Directory.EnumerateFiles(folder, "*.exe")
-                    .Where(IsLikelyGameExe)
-                    .OrderByDescending(f => new FileInfo(f).Length)
-                    .FirstOrDefault();
-                if (exe is not null) return exe;
-            }
-
-            return Directory.EnumerateFiles(root, "*.exe", SearchOption.AllDirectories)
-                .Where(f => DepthFrom(root, f) <= maxDepth)
-                .Where(IsLikelyGameExe)
-                .OrderByDescending(f => new FileInfo(f).Length)
-                .FirstOrDefault();
+            return candidates.OrderByDescending(SafeFileLength).FirstOrDefault();
         }
-        catch
+        catch (Exception ex)
         {
+            Logger.Error($"Find game executable in {root}", ex);
             return null;
         }
+    }
+
+    private static long SafeFileLength(string path)
+    {
+        try { return new FileInfo(path).Length; }
+        catch { return 0; }
     }
 
     private static int DepthFrom(string root, string file)
@@ -299,10 +321,22 @@ public sealed class GameDiscoveryService : IGameDiscoveryService
         return true;
     }
 
+    internal static string CreateStableId(string platform, string executablePath)
+    {
+        var normalizedPath = Path.GetFullPath(executablePath);
+        var key = $"{platform.Trim()}|{normalizedPath}".ToUpperInvariant();
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(key));
+        return Convert.ToHexString(hash.AsSpan(0, 12));
+    }
+
     private static void Add(List<DiscoveredGame> list, HashSet<string> seen, string name, string exe, string dir, string platform)
     {
-        if (!seen.Add(exe)) return;
-        list.Add(new DiscoveredGame($"{platform}:{exe}".GetHashCode().ToString("X"), name.Trim(), exe, dir, platform));
+        if (string.IsNullOrWhiteSpace(name) || !File.Exists(exe)) return;
+        string normalizedExe;
+        try { normalizedExe = Path.GetFullPath(exe); }
+        catch { return; }
+        if (!seen.Add(normalizedExe)) return;
+        list.Add(new DiscoveredGame(CreateStableId(platform, normalizedExe), name.Trim(), normalizedExe, dir, platform));
     }
 
     private static string? JsonString(string json, string key)
