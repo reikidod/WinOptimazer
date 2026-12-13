@@ -77,7 +77,7 @@ jobs:
           if ($src -notmatch '#111315') { throw 'ThemeManager: BgWindow #111315 не найден' }
           if ($src -notmatch '#176B8A') { throw 'ThemeManager: AccentStrong #176B8A не найден' }
           if ($src -notmatch 'Control Center \(Signal\)') { throw 'ThemeManager: имя темы Signal не найдено' }
-          Write-Host 'ThemeManager aurora/Signal палитра в порядке'
+          Write-Host 'ThemeManager aurora/ELITE palette is valid'
 
       - name: Guard UiStructureTests is complete
         shell: pwsh
@@ -86,7 +86,7 @@ jobs:
           $lines = (Get-Content $path).Count
           $text = Get-Content -Raw $path
           if ($lines -lt 200) {
-            throw "UiStructureTests.cs обрезан ($lines строк). Восстановите полный файл (см. commit 69cc17a) и обновите цвета Signal."
+            throw "UiStructureTests.cs обрезан ($lines строк). Восстановите полный файл (см. commit 69cc17a) и обновите цвета ELITE."
           }
           if ($text -like '*PLACEHOLDER*' -or $text -like '*Remainder of file must be restored*') {
             throw 'UiStructureTests.cs содержит заглушку — восстановите полный файл'
