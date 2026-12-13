@@ -14,7 +14,7 @@
     <Color x:Key="BorderColor">#343D42</Color>
     <Color x:Key="BorderHoverColor">#46535A</Color>
     <Color x:Key="AccentColor">#62C7ED</Color>
-    <Color x:Key="AccentStrongColor">#2588AE</Color>
+    <Color x:Key="AccentStrongColor">#176B8A</Color>
     <Color x:Key="AccentSoftColor">#2662C7ED</Color>
     <Color x:Key="TrackOffColor">#2A343C</Color>
 
@@ -33,10 +33,10 @@
 
     <!-- Brand keys kept for compatibility with existing pages; they follow the accent (ThemeManager overrides them per theme). -->
     <SolidColorBrush x:Key="BrandCyanBrush" Color="#62C7ED" />
-    <SolidColorBrush x:Key="BrandRedBrush" Color="#2588AE" />
+    <SolidColorBrush x:Key="BrandRedBrush" Color="#176B8A" />
     <LinearGradientBrush x:Key="BrandGradientBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#62C7ED" Offset="0" />
-        <GradientStop Color="#2588AE" Offset="1" />
+        <GradientStop Color="#176B8A" Offset="1" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="BrandActionBrush" Color="#62C7ED" />
 
