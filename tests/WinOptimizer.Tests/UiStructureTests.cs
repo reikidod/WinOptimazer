@@ -339,21 +339,21 @@ public sealed class UiStructureTests
     public void ThemeManager_RebuildsAtmosphereForSelectedTheme()
     {
         var source = File.ReadAllText(Path.Combine(RepositoryRoot(), "dll/WinOptimizer.Settings/ThemeManager.cs"));
-        Assert.Contains("#00C58E", source);
-        Assert.Contains("#101418", source);
-        Assert.Contains("#007A5A", source);
-        Assert.Contains("Control Center", source);
+        Assert.Contains("#62C7ED", source);
+        Assert.Contains("#111315", source);
+        Assert.Contains("#176B8A", source);
+        Assert.Contains("ELITE Graphite", source);
     }
 
     [Fact]
     public void SignalPalette_IsPresentInDarkTheme()
     {
         var theme = File.ReadAllText(Path.Combine(RepositoryRoot(), "Themes/DarkTheme.xaml"));
-        Assert.Contains("#101418", theme);
-        Assert.Contains("#151A1F", theme);
-        Assert.Contains("#1A2127", theme);
-        Assert.Contains("#00C58E", theme);
-        Assert.Contains("#007A5A", theme);
+        Assert.Contains("#111315", theme);
+        Assert.Contains("#171A1C", theme);
+        Assert.Contains("#1D2225", theme);
+        Assert.Contains("#62C7ED", theme);
+        Assert.Contains("#176B8A", theme);
         Assert.Contains("AccentButton", theme);
         Assert.Contains("NavButton", theme);
     }
