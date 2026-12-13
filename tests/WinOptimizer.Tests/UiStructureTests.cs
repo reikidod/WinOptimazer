@@ -274,7 +274,7 @@ public sealed class UiStructureTests
     {
         var view = LoadView("Views/MainWindow.xaml");
         var content = Assert.Single(Elements(view, "Grid"), element =>
-            Attribute(element, "Column") == "1" &&
+            Attribute(element, "Name") == "ContentHost" &&
             Elements(element, "RowDefinition").Count() == 3);
         Assert.Contains(Elements(content, "RowDefinition"), element =>
             Attribute(element, "Height") == "Auto");
