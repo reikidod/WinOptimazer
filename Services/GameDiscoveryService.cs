@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 using WinOptimizer.Infrastructure;
@@ -167,47 +168,61 @@ public sealed class GameDiscoveryService : IGameDiscoveryService
 
     private static void ScanGog(List<DiscoveredGame> list, HashSet<string> seen, CancellationToken ct)
     {
-        try
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
         {
-            using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
-            using var games = baseKey.OpenSubKey(@"SOFTWARE\GOG.com\Games");
-            if (games is null) return;
-            foreach (var id in games.GetSubKeyNames())
+            ct.ThrowIfCancellationRequested();
+            try
             {
-                ct.ThrowIfCancellationRequested();
-                using var g = games.OpenSubKey(id);
-                if (g is null) continue;
-                var name = g.GetValue("gameName") as string ?? g.GetValue("name") as string;
-                var path = g.GetValue("path") as string;
-                var exeName = g.GetValue("exe") as string;
-                if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(path) || !Directory.Exists(path)) continue;
-                string? exe = null;
-                if (!string.IsNullOrEmpty(exeName))
+                using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+                using var games = baseKey.OpenSubKey(@"SOFTWARE\GOG.com\Games");
+                if (games is null) continue;
+
+                foreach (var id in games.GetSubKeyNames())
                 {
-                    var c = Path.IsPathRooted(exeName) ? exeName : Path.Combine(path, exeName);
-                    if (File.Exists(c)) exe = c;
+                    ct.ThrowIfCancellationRequested();
+                    try
+                    {
+                        using var game = games.OpenSubKey(id);
+                        if (game is null) continue;
+                        var name = game.GetValue("gameName") as string ?? game.GetValue("name") as string;
+                        var path = game.GetValue("path") as string;
+                        var exeName = game.GetValue("exe") as string;
+                        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+                            continue;
+
+                        string? exe = null;
+                        if (!string.IsNullOrWhiteSpace(exeName))
+                        {
+                            var candidate = Path.IsPathRooted(exeName) ? exeName : Path.Combine(path, exeName);
+                            if (File.Exists(candidate)) exe = candidate;
+                        }
+
+                        exe ??= FindBestExe(path, maxDepth: 4);
+                        if (exe is not null) Add(list, seen, name, exe, path, "GOG");
+                    }
+                    catch (Exception ex) { Logger.Error($"GOG manifest {id}", ex); }
                 }
-                exe ??= FindBestExe(path);
-                if (exe is null) continue;
-                Add(list, seen, name, exe, path, "GOG");
             }
+            catch (Exception ex) { Logger.Error($"GOG registry ({view})", ex); }
         }
-        catch { }
     }
 
     private static void ScanXbox(List<DiscoveredGame> list, HashSet<string> seen, CancellationToken ct)
     {
-        foreach (var root in new[] { @"C:\XboxGames", @"D:\XboxGames", @"E:\XboxGames" })
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed))
         {
+            ct.ThrowIfCancellationRequested();
+            var root = Path.Combine(drive.RootDirectory.FullName, "XboxGames");
             if (!Directory.Exists(root)) continue;
-            foreach (var dir in Directory.EnumerateDirectories(root))
+
+            foreach (var dir in EnumerateDirectoriesSafe(root))
             {
                 ct.ThrowIfCancellationRequested();
                 var content = Path.Combine(dir, "Content");
                 var search = Directory.Exists(content) ? content : dir;
-                var exe = FindBestExe(search);
-                if (exe is null) continue;
-                Add(list, seen, Path.GetFileName(dir), exe, search, "Xbox");
+                var exe = FindBestExe(search, maxDepth: 4);
+                if (exe is not null)
+                    Add(list, seen, Path.GetFileName(dir), exe, search, "Xbox");
             }
         }
     }
@@ -220,9 +235,9 @@ public sealed class GameDiscoveryService : IGameDiscoveryService
             roots.Add(Path.Combine(drive.RootDirectory.FullName, "Games"));
             roots.Add(Path.Combine(drive.RootDirectory.FullName, "Program Files", "Epic Games"));
         }
-        foreach (var root in roots.Where(Directory.Exists))
+        foreach (var root in roots.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            foreach (var dir in Directory.EnumerateDirectories(root))
+            foreach (var dir in EnumerateDirectoriesSafe(root))
             {
                 ct.ThrowIfCancellationRequested();
                 // не дублировать глубокий скан Steam/Epic
@@ -341,8 +356,13 @@ public sealed class GameDiscoveryService : IGameDiscoveryService
 
     private static string? JsonString(string json, string key)
     {
-        var m = Regex.Match(json, $"\"{Regex.Escape(key)}\"\\s*:\\s*\"((?:\\\\.|[^\"])*)\"");
-        if (!m.Success) return null;
-        return m.Groups[1].Value.Replace("\\\\", "\\").Replace("\\/", "/");
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+        }
+        catch (JsonException) { return null; }
     }
 }
