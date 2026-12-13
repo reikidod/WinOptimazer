@@ -133,7 +133,7 @@ public sealed class UiStructureTests
 
         var utilityPages = LoadView("Views/MainWindowPages.xaml");
         Assert.DoesNotContain(Elements(utilityPages, "Border"), element =>
-            double.TryParse(Attribute(element, "CornerRadius"), out var radius) && radius > 16));
+            double.TryParse(Attribute(element, "CornerRadius"), out var radius) && radius > 16);
     }
 
     [Fact]
