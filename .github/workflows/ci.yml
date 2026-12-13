@@ -76,8 +76,8 @@ jobs:
           if ($src -notmatch '#62C7ED') { throw 'ThemeManager: акцент #62C7ED не найден' }
           if ($src -notmatch '#111315') { throw 'ThemeManager: BgWindow #111315 не найден' }
           if ($src -notmatch '#176B8A') { throw 'ThemeManager: AccentStrong #176B8A не найден' }
-          if ($src -notmatch 'Control Center \(Signal\)') { throw 'ThemeManager: имя темы Signal не найдено' }
-          Write-Host 'ThemeManager aurora/ELITE palette is valid'
+          if ($src -notmatch 'ELITE Graphite') { throw 'ThemeManager: имя темы ELITE Graphite не найдено' }
+          Write-Host 'ThemeManager aurora/ELITE Graphite palette is valid'
 
       - name: Guard UiStructureTests is complete
         shell: pwsh
