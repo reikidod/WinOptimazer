@@ -472,6 +472,7 @@ public sealed class GamesViewModel : ObservableObject
     {
         Status = "Определяю оборудование…";
         _profile = await _hardware.CollectAsync();
+        _scores = null; // Recompute scores for the newly detected hardware before generating game advice.
         NotifyHardwareDetailsChanged();
 
         HardwareSummary =
