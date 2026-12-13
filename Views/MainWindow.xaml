@@ -403,7 +403,7 @@
         </Border>
 
         <!-- ============ Содержимое ============ -->
-        <Grid Grid.Column="1">
+        <Grid x:Name="ContentHost" Grid.Column="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
