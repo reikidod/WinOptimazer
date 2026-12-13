@@ -71,9 +71,10 @@ public sealed class HardwareProfileService : IHardwareProfileService
         }
         catch (Exception ex) { Logger.Error("Профиль ПК: видеокарта", ex); }
 
-        if (w <= 0 || h <= 0) { w = 1920; h = 1080; }
-        if (hz <= 1) hz = 60;
-        return new HardwareProfile(cpuName, cores, threads, ghz, Math.Round(ram, 1), gpuName, Math.Round(vram, 1), w, h, hz);
+        // Не подменяем неизвестные значения типовыми: UI и рекомендации должны видеть,
+        // что WMI не вернул активный режим дисплея.
+        return new HardwareProfile(cpuName, cores, threads, ghz, Math.Round(ram, 1),
+            gpuName, Math.Round(vram, 1), w, h, hz);
     }
 
     /// <summary>Дискретная карта важнее встроенной.</summary>
