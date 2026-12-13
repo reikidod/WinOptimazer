@@ -457,26 +457,24 @@
                                 CornerRadius="10" Padding="0" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="4" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Border Background="{DynamicResource AccentBrush}" />
-                                <StackPanel Grid.Column="1" Margin="24,20,22,20" VerticalAlignment="Center">
-                                    <TextBlock Text="СИСТЕМНЫЙ МОНИТОР  /  WINOPTIMIZER" FontSize="9.5"
-                                               FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
-                                    <TextBlock Text="Состояние компьютера" FontSize="28"
-                                               FontWeight="SemiBold" Margin="0,5,0,0" />
+                                <StackPanel Grid.Column="0" Margin="26,22,22,22" VerticalAlignment="Center">
+                                    <TextBlock Text="ELITE" FontSize="48" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Все инструменты оптимизации Windows" FontSize="16"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12" />
                                     <TextBlock Text="{Binding DashboardStatus}" Style="{StaticResource SecondaryText}"
-                                               FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                               FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0" />
                                     <TextBlock Text="{Binding DiagnosticSummary}" FontSize="12"
                                                FontWeight="Medium" TextWrapping="Wrap" Margin="0,7,0,0" />
                                     <TextBlock Text="{Binding DiagnosticLastRunText}"
                                                Style="{StaticResource SecondaryText}" FontSize="10.5" Margin="0,3,0,0" />
                                 </StackPanel>
-                                <Border Grid.Column="2" BorderBrush="{DynamicResource BorderBrush}"
-                                        BorderThickness="1,0,0,0" Padding="16,0" Margin="0,12">
-                                    <StackPanel VerticalAlignment="Center" MinWidth="154">
+                                <Border Grid.Column="1" BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1,0,0,0" Padding="18,0" Margin="0,14">
+                                    <StackPanel VerticalAlignment="Center" MinWidth="174">
                                         <Button Content="Проверить систему" Style="{StaticResource AccentButton}"
                                                 Command="{Binding RunDiagnosticsCommand}" Padding="16,9" />
                                         <Button Content="Обновить данные" Margin="0,7,0,0"
