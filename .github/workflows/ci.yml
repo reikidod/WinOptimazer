@@ -33,16 +33,16 @@ jobs:
           dotnet restore tests/WinOptimizer.Tests/WinOptimizer.Tests.csproj
           if ($LASTEXITCODE -ne 0) { throw 'Не удалось восстановить тесты' }
 
-      - name: Validate DarkTheme Signal tokens
+      - name: Validate DarkTheme ELITE tokens
         shell: pwsh
         run: |
           $theme = Get-Content -Raw Themes/DarkTheme.xaml
           $pairs = @(
-            @('BgWindowColor', '#101418'),
-            @('BgSidebarColor', '#151A1F'),
-            @('BgCardColor', '#1A2127'),
-            @('AccentColor', '#00C58E'),
-            @('AccentStrongColor', '#007A5A')
+            @('BgWindowColor', '#111315'),
+            @('BgSidebarColor', '#171A1C'),
+            @('BgCardColor', '#1D2225'),
+            @('AccentColor', '#62C7ED'),
+            @('AccentStrongColor', '#176B8A')
           )
           foreach ($pair in $pairs) {
             $key, $value = $pair[0], $pair[1]
@@ -67,15 +67,15 @@ jobs:
           if ($lines -lt 200) {
             throw "DarkTheme.xaml слишком короткий ($lines строк) — возможна обрезка"
           }
-          Write-Host "DarkTheme.xaml Signal tokens и стили в порядке ($lines строк)"
+          Write-Host "DarkTheme.xaml ELITE tokens и стили в порядке ($lines строк)"
 
-      - name: Validate ThemeManager aurora palette
+      - name: Validate ThemeManager ELITE palette
         shell: pwsh
         run: |
           $src = Get-Content -Raw dll/WinOptimizer.Settings/ThemeManager.cs
-          if ($src -notmatch '#00C58E') { throw 'ThemeManager: акцент #00C58E не найден' }
-          if ($src -notmatch '#101418') { throw 'ThemeManager: BgWindow #101418 не найден' }
-          if ($src -notmatch '#007A5A') { throw 'ThemeManager: AccentStrong #007A5A не найден' }
+          if ($src -notmatch '#62C7ED') { throw 'ThemeManager: акцент #62C7ED не найден' }
+          if ($src -notmatch '#111315') { throw 'ThemeManager: BgWindow #111315 не найден' }
+          if ($src -notmatch '#176B8A') { throw 'ThemeManager: AccentStrong #176B8A не найден' }
           if ($src -notmatch 'Control Center \(Signal\)') { throw 'ThemeManager: имя темы Signal не найдено' }
           Write-Host 'ThemeManager aurora/Signal палитра в порядке'
 
@@ -91,8 +91,8 @@ jobs:
           if ($text -like '*PLACEHOLDER*' -or $text -like '*Remainder of file must be restored*') {
             throw 'UiStructureTests.cs содержит заглушку — восстановите полный файл'
           }
-          if ($text -notlike '*#101418*' -or $text -notlike '*#00C58E*') {
-            throw 'UiStructureTests.cs: ожидаются Signal-цвета #101418 / #00C58E в ассертах'
+          if ($text -notlike '*#111315*' -or $text -notlike '*#62C7ED*') {
+            throw 'UiStructureTests.cs: ожидаются ELITE-цвета #111315 / #62C7ED в ассертах'
           }
           Write-Host "UiStructureTests.cs OK ($lines строк)"
 
