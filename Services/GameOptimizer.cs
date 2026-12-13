@@ -94,14 +94,19 @@ public static class GameOptimizer
 
     public static OptimizationResult Recommend(GameTraits game, HardwareProfile hw, HardwareScores scores, int targetFps = 0)
     {
-        var target = targetFps > 0 ? targetFps : AutoTargetFps(hw.RefreshHz);
+        var effectiveRefreshHz = hw.RefreshHz > 1 ? hw.RefreshHz : 60;
+        var target = targetFps > 0 ? targetFps : AutoTargetFps(effectiveRefreshHz);
         var warnings = new List<string>();
         var notes = new List<string>();
         var cls = (int)game.Class;
 
-        var width = Math.Max(640, hw.ScreenWidth);
-        var height = Math.Max(480, hw.ScreenHeight);
+        var displayDetected = hw.ScreenWidth > 0 && hw.ScreenHeight > 0;
+        var width = displayDetected ? Math.Max(640, hw.ScreenWidth) : 1920;
+        var height = displayDetected ? Math.Max(480, hw.ScreenHeight) : 1080;
         var resFactor = Math.Max(0.5, width * (double)height / (1920.0 * 1080.0));
+
+        if (!displayDetected || hw.RefreshHz <= 1)
+            warnings.Add("Не удалось достоверно определить активный режим дисплея. Для расчёта использована условная база 1920×1080 при 60 Гц; проверьте разрешение и частоту вручную.");
 
         // ── Видеокарта ──
         var gpu = scores.Gpu;
@@ -175,7 +180,7 @@ public static class GameOptimizer
 
         var settings = new List<SettingAdvice>
         {
-            new("Разрешение", $"{width}×{height} (родное)",
+            new("Разрешение", displayDetected ? $"{width}×{height} (обнаруженный режим)" : "Не определено · расчётная база 1920×1080",
                 "Меньшее разрешение мылит картинку на мониторе, лучше снижать масштаб рендера."),
             new("Общий пресет", preset.Name,
                 $"Подобран под ваши {gpuLabel(hw)} и цель {target} FPS" + (frameGen ? " (с генерацией кадров)" : "") + "."),
@@ -208,7 +213,7 @@ public static class GameOptimizer
         settings.Add(new SettingAdvice("Размытие движения, зернистость, хроматическая аберрация", "Выкл",
             "Отнимают FPS и мешают целиться; на субъективное качество влияют мало."));
 
-        var cap = Math.Min(target, Math.Max(30, hw.RefreshHz - 3));
+        var cap = Math.Min(target, Math.Max(30, effectiveRefreshHz - 3));
         settings.Add(new SettingAdvice("Вертикальная синхронизация и лимит FPS",
             $"V-Sync выкл в игре, лимит {cap} FPS",
             "Если монитор поддерживает G-Sync/FreeSync — включите его в драйвере, а лимит поставьте чуть ниже частоты экрана."));
