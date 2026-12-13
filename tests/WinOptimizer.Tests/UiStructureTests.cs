@@ -274,13 +274,13 @@ public sealed class UiStructureTests
         var content = Assert.Single(Elements(view, "Grid"), element =>
             Attribute(element, "Column") == "1" &&
             element.Elements().Any(child => child.Name.LocalName == "Border" &&
-                Attribute(child, "Grid.Row") == "0"));
+                Attribute(child, "Row") == "0"));
         Assert.Contains(Elements(content, "RowDefinition"), element =>
             Attribute(element, "Height") == "Auto");
         Assert.Contains(Elements(content, "Border"), element =>
-            Attribute(element, "Grid.Row") == "2");
+            Attribute(element, "Row") == "2");
         Assert.Contains(Elements(content, "Grid"), element =>
-            Attribute(element, "Grid.Row") == "1");
+            Attribute(element, "Row") == "1");
     }
 
     [Fact]
