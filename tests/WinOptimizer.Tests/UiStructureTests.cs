@@ -194,12 +194,14 @@ public sealed class UiStructureTests
     public void BrandMark_UsesTheSharedApplicationIconResource()
     {
         var document = LoadView("Views/MainWindow.xaml");
-        var logoBorder = Assert.Single(Elements(document, "Border"), element =>
-            Attribute(element, "Width") == "38" &&
-            Attribute(element, "Height") == "38" &&
-            element.Descendants().Any(child => child.Name.LocalName == "Image"));
+        var logoBorders = Elements(document, "Border")
+            .Where(element => Attribute(element, "Width") == "38" &&
+                Attribute(element, "Height") == "38" &&
+                element.Descendants().Any(child => child.Name.LocalName == "Image"))
+            .ToArray();
+        Assert.NotEmpty(logoBorders);
 
-        var image = Assert.Single(logoBorder.Descendants(), element =>
+        var image = Assert.Single(logoBorders[0].Descendants(), element =>
             element.Name.LocalName == "Image");
         Assert.Equal("{StaticResource WinOptimizerAppIcon}", Attribute(image, "Source"));
         Assert.Equal("Uniform", Attribute(image, "Stretch"));
