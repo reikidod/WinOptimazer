@@ -425,11 +425,47 @@ public sealed class GamesViewModel : ObservableObject
 
     public bool HasHardware => !string.IsNullOrEmpty(_hardwareSummary);
 
+    public string HardwareStatusText => HasHardware
+        ? "Оборудование обнаружено · значения получены из системной диагностики"
+        : "Оборудование ещё не проверено · диагностика не изменяет настройки Windows";
+
+    public string HardwareCpuSummary => _profile is null
+        ? "Не определено"
+        : string.IsNullOrWhiteSpace(_profile.CpuName)
+            ? "Процессор не определён"
+            : $"{_profile.CpuName} · {_profile.CpuThreads} потоков · {(_profile.CpuMaxGhz > 0 ? $"{_profile.CpuMaxGhz:0.##} ГГц" : "частота не определена")}";
+
+    public string HardwareMemorySummary => _profile is null
+        ? "Не определено"
+        : _profile.RamGb > 0 ? $"{_profile.RamGb:0.#} ГБ физической памяти" : "Объём памяти не определён";
+
+    public string HardwareGpuSummary => _profile is null
+        ? "Не определено"
+        : string.IsNullOrWhiteSpace(_profile.GpuName)
+            ? "Видеокарта не определена"
+            : $"{_profile.GpuName} · {(_profile.VramGb > 0 ? $"{_profile.VramGb:0.#} ГБ VRAM" : "объём VRAM не определён")}";
+
+    public string HardwareDisplaySummary => _profile is null
+        ? "Дисплей: не проверен"
+        : _profile.ScreenWidth > 0 && _profile.ScreenHeight > 0
+            ? $"Активный режим по WMI: {_profile.ScreenWidth}×{_profile.ScreenHeight} · {(_profile.RefreshHz > 1 ? $"{_profile.RefreshHz} Гц" : "частота не определена")}"
+            : "Активный режим дисплея не определён";
+
+    private void NotifyHardwareDetailsChanged()
+    {
+        OnPropertyChanged(nameof(HardwareStatusText));
+        OnPropertyChanged(nameof(HardwareCpuSummary));
+        OnPropertyChanged(nameof(HardwareMemorySummary));
+        OnPropertyChanged(nameof(HardwareGpuSummary));
+        OnPropertyChanged(nameof(HardwareDisplaySummary));
+    }
+
     private async Task EnsureHardwareAsync(bool force = false)
     {
         if (_profile is not null && _scores is not null && !force) return;
         Status = "Определяю железо и загружаю тесты комплектующих…";
         _profile = await _hardware.CollectAsync();
+        NotifyHardwareDetailsChanged();
         _scores = await _benchmarks.GetScoresAsync(_profile, new Progress<string>(s => Status = s));
         HardwareSummary =
             $"Процессор: {_profile.CpuName} — {_scores.CpuSource}\n" +
