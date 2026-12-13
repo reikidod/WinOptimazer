@@ -174,6 +174,8 @@ public sealed class GamesViewModel : ObservableObject
             try { await DetectHardwareOnlyAsync(); }
             finally { IsBusy = false; }
         }, () => !IsBusy, Report);
+        WizardNextCommand = new RelayCommand(() => MoveWizard(1), () => WizardStepIndex < WizardStepCount - 1);
+        WizardBackCommand = new RelayCommand(() => MoveWizard(-1), () => WizardStepIndex > 0);
 
         ScanCommand = new AsyncRelayCommand(ScanAsync, () => !IsBusy, Report);
         InstallOptiCommand = new AsyncRelayCommand<GameItemViewModel>(InstallOptiAsync, _ => !IsBusy, Report);
@@ -237,6 +239,8 @@ public sealed class GamesViewModel : ObservableObject
     public ICommand DownloadOptiCommand { get; }
     public ICommand OptimizeCommand { get; }
     public ICommand DetectHardwareCommand { get; }
+    public ICommand WizardNextCommand { get; }
+    public ICommand WizardBackCommand { get; }
     public ICommand InstallGameBoostServiceCommand { get; }
     public ICommand RemoveGameBoostServiceCommand { get; }
     public ICommand SyncGameBoostGamesCommand { get; }
@@ -428,6 +432,56 @@ public sealed class GamesViewModel : ObservableObject
     }
 
     public bool HasHardware => !string.IsNullOrEmpty(_hardwareSummary);
+
+    private const int WizardStepCount = 6;
+    private int _wizardStepIndex;
+
+    public int WizardStepIndex
+    {
+        get => _wizardStepIndex;
+        private set
+        {
+            if (!SetField(ref _wizardStepIndex, Math.Clamp(value, 0, WizardStepCount - 1))) return;
+            OnPropertyChanged(nameof(WizardStepNumberText));
+            OnPropertyChanged(nameof(WizardStepTitle));
+            OnPropertyChanged(nameof(WizardStepDescription));
+            OnPropertyChanged(nameof(WizardStepStatusText));
+            OnPropertyChanged(nameof(WizardProgress));
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    public string WizardStepNumberText => $"Шаг {WizardStepIndex + 1} из {WizardStepCount}";
+    public double WizardProgress => (WizardStepIndex + 1) * 100.0 / WizardStepCount;
+    public string WizardStepTitle => WizardStepIndex switch
+    {
+        0 => "Оборудование",
+        1 => "Дисплей",
+        2 => "Устройства ввода",
+        3 => "Графика и драйверы",
+        4 => "Игровой профиль",
+        _ => "Проверка и итог"
+    };
+    public string WizardStepDescription => WizardStepIndex switch
+    {
+        0 => "Определите CPU, оперативную память и видеокарту. Проверка не меняет настройки Windows.",
+        1 => "Проверьте активное разрешение и частоту обновления. Неизвестные значения не подменяются типовыми.",
+        2 => "Проверка мыши, клавиатуры и HID-устройств. Частота опроса не считается подтверждённой без измерения.",
+        3 => "Сведения о GPU доступны ниже. Поддержка Reflex, VRR и функций драйвера проверяется отдельно для каждой игры.",
+        4 => Games.Count == 0 ? "Сначала найдите установленные игры, чтобы выбрать профиль." : $"Найдено игр: {Games.Count}. Выберите игру в списке ниже; рекомендации не применяются автоматически.",
+        _ => "Сводка показывает только обнаруженные сведения. Неизвестные параметры и неподдерживаемые проверки отмечаются отдельно."
+    };
+    public string WizardStepStatusText => WizardStepIndex switch
+    {
+        0 => _profile is null ? "Оборудование ещё не проверено." : HardwareStatusText,
+        1 => _profile is null ? "Сначала выполните диагностику оборудования." : HardwareDisplaySummary,
+        2 => "Автоматическое измерение polling rate и полной HID-телеметрии пока не реализовано.",
+        3 => _profile is null ? "Сначала выполните диагностику оборудования." : $"Обнаруженный GPU: {HardwareGpuSummary}. Драйверные функции ещё не проверены.",
+        4 => Games.Count == 0 ? "Игры не обнаружены." : $"Доступно игровых профилей: {Games.Count}.",
+        _ => _profile is null ? "Итог пока неполный: оборудование не проверено." : HardwareSummary
+    };
+
+    private void MoveWizard(int delta) => WizardStepIndex += delta;
 
     public string HardwareStatusText => _profile is not null
         ? "Оборудование обнаружено · значения получены из системной диагностики"
