@@ -41,19 +41,19 @@ public class ThemePaletteTests
     }
 
     [Fact]
-    public void ControlCenterTheme_IsDefaultAndUsesSignalGreenPalette()
+    public void EliteTheme_IsDefaultAndUsesCyanPalette()
     {
         Assert.Equal("aurora", ThemeManager.DefaultTheme);
         Assert.Equal("aurora", ThemeManager.Themes[0].Id);
 
         var palette = ThemeManager.Find("aurora").Palette;
-        Assert.Equal("#101418", palette.BgWindow);
-        Assert.Equal("#1A2127", palette.BgCard);
-        Assert.Equal("#00C58E", palette.Accent);
-        Assert.Equal("#007A5A", palette.AccentStrong);
+        Assert.Equal("#111315", palette.BgWindow);
+        Assert.Equal("#1D2225", palette.BgCard);
+        Assert.Equal("#62C7ED", palette.Accent);
+        Assert.Equal("#176B8A", palette.AccentStrong);
         Assert.False(palette.IsLight);
         Assert.True(ThemeManager.Contrast(palette.TextDim, palette.BgCard) >= 4.5);
-        Assert.True(ThemeManager.Contrast("#FFFFFF", "#007A5A") >= 4.5);
+        Assert.True(ThemeManager.Contrast("#FFFFFF", "#176B8A") >= 4.5);
     }
 
     [Fact]
