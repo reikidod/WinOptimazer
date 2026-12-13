@@ -110,6 +110,18 @@ public sealed class UiStructureTests
     }
 
     [Fact]
+    public void GamingWizard_ProgressBindingIsOneWayForReadOnlyViewModelProperty()
+    {
+        var main = LoadView("Views/MainWindow.xaml");
+        var gamePage = Assert.Single(Elements(main, "Grid"), element =>
+            Attribute(element, "Visibility") == "{Binding IsGamesPage, Converter={StaticResource BoolToVis}}");
+        var progress = Assert.Single(Elements(gamePage, "ProgressBar"), element =>
+            Attribute(element, "Maximum") == "100");
+
+        Assert.Equal("{Binding Games.WizardProgress, Mode=OneWay}", Attribute(progress, "Value"));
+    }
+
+    [Fact]
     public void GameAndUtilityPanels_StayWithinDesignSystemRadius()
     {
         var main = LoadView("Views/MainWindow.xaml");
