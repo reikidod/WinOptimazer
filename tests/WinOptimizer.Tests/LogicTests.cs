@@ -277,6 +277,18 @@ public class GameOptimizerTests
     public void AutoTarget_FollowsRefreshRate(int hz, int expected) => Assert.Equal(expected, GameOptimizer.AutoTargetFps(hz));
 
     [Fact]
+    public void UnknownDisplay_IsNotPresentedAsDetectedAndUsesExplicitFallbackWarning()
+    {
+        var r = GameOptimizer.Recommend(Game(GameClass.Medium),
+            Hw(w: 0, h: 0, hz: 0), Scores(16958));
+
+        var resolution = Assert.Single(r.Settings, s => s.Name == "Разрешение");
+        Assert.Contains("Не определено", resolution.Value);
+        Assert.Contains(r.Warnings, warning => warning.Contains("условная база 1920×1080"));
+        Assert.Contains(r.Settings, setting => setting.Name == "Вертикальная синхронизация и лимит FPS");
+    }
+
+    [Fact]
     public void Recommendation_AlwaysHasCoreSettings()
     {
         var r = GameOptimizer.Recommend(Game(GameClass.Medium), Hw(), Scores(16958));
