@@ -1522,7 +1522,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="ELITE" FontSize="42" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
-                                   CharacterSpacing="90" />
+                                    />
                         <TextBlock Text="Все инструменты для настройки игрового ПК" Style="{StaticResource SecondaryText}"
                                    FontSize="14" Margin="2,2,0,0" />
                         <TextBlock Text="Разгон и тонкая настройка" FontSize="21" FontWeight="Medium"
