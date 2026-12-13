@@ -66,13 +66,13 @@ function Write-DefaultProfile {
 {
   "ConfirmTimeoutSec": 25,
   "SettleSec": 2,
-  "AutoApplyOnServiceStart": true,
+  "AutoApplyOnServiceStart": false,
   "WatchUsbReconnect": true,
   "Tweaks": [
     {
       "Name": "USB selective suspend off",
       "Type": "usb-suspend",
-      "Enabled": true,
+      "Enabled": false,
       "Target": "both"
     },
     {
@@ -949,9 +949,10 @@ function Invoke-AutoDetectMouse {
     Initialize-Root
     $st = Get-State
     if ($st.Pending) {
+        Write-Log "autodetect: restoring pending operation '$($st.Pending.Tweak)' before device detection"
+        Restore-Snapshot $st.Pending
         $st.Pending = $null
         Save-State $st
-        Write-Log 'autodetect: cleared stale Pending state'
     }
 
     Initialize-Probe
@@ -1154,10 +1155,9 @@ function Invoke-Trial($Tw, [int]$HzVal, $State, $prof) {
     }
 
     if ($applyFailed) {
-        # Если само применение не прошло (ошибка HID-записи), устройство не менялось — чистим Pending без повторного вызова сбойной команды
-        $State.Pending = $null
-        Save-State $State
-        Write-Log "trial aborted (apply failed, pending cleared): $($Tw.Name)"
+        # Keep the snapshot until the caller can verify that the target did not change.
+        # A failed HID/API call does not prove that the device rejected the report.
+        Write-Log "trial apply failed; recovery snapshot retained: $($Tw.Name)"
         return $false
     }
 
@@ -1170,9 +1170,8 @@ function Invoke-Trial($Tw, [int]$HzVal, $State, $prof) {
     }
     catch {
         Write-Host "НЕ УДАЛОСЬ откатить: $($_.Exception.Message)" -ForegroundColor Red
-        $State.Pending = $null
-        Save-State $State
-        Write-Log "revert FAILED (pending cleared): $($_.Exception.Message)"
+        # Keep Pending on disk so startup/manual recovery can retry.
+        Write-Log "revert FAILED (recovery snapshot retained): $($_.Exception.Message)"
         throw
     }
     return $false
@@ -1445,9 +1444,11 @@ function Invoke-SafeApply {
     $prof = Get-Prof
     $state = Get-State
     if ($state.Pending) {
-        Write-Host "Сбрасываю зависшую отметку Pending для '$($state.Pending.Tweak)'..." -ForegroundColor Yellow
+        Write-Host "Обнаружена незавершённая операция '$($state.Pending.Tweak)'. Сначала выполняю восстановление..." -ForegroundColor Yellow
+        Restore-Snapshot $state.Pending
         $state.Pending = $null
         Save-State $state
+        Write-Log "safeapply: pending snapshot restored before new operation"
     }
     if (-not (Get-ServiceInstalled)) {
         Write-Host "ВНИМАНИЕ: служба '$ServiceName' не установлена." -ForegroundColor Yellow
@@ -1490,9 +1491,12 @@ function Invoke-Rollback {
     $prof = Get-Prof
     $state = Get-State
     if ($state.Pending) {
+        Write-Host "Восстанавливаю незавершённую операцию '$($state.Pending.Tweak)'..." -ForegroundColor Yellow
+        Restore-Snapshot $state.Pending
         $state.Pending = $null
         Save-State $state
-        Write-Host 'Зависшая запись Pending очищена.' -ForegroundColor Green
+        Write-Log "rollback: pending snapshot restored"
+        Write-Host 'Исходное состояние восстановлено.' -ForegroundColor Green
         return
     }
     if ($state.Prev.Count -eq 0) { Write-Host 'Нет сохранённых предыдущих значений.'; return }
@@ -1518,13 +1522,14 @@ function Invoke-ServiceMode {
         Write-Log "service: найдена незавершённая проверка '$($state.Pending.Tweak)', откат"
         try {
             Restore-Snapshot $state.Pending
-            Write-Log "service: откат выполнен"
+            $state.Pending = $null
+            Save-State $state
+            Write-Log "service: откат выполнен; Pending очищен"
         }
         catch {
-            Write-Log "service: ошибка отката (запись очищена): $($_.Exception.Message)"
+            Write-Log "service: ошибка отката; Pending сохранён для повторной попытки: $($_.Exception.Message)"
+            throw
         }
-        $state.Pending = $null
-        Save-State $state
     }
 
     $prof = Get-Prof
@@ -1557,9 +1562,16 @@ function Invoke-ServiceMode {
 function Invoke-Boot {
     $state = Get-State
     if ($state.Pending) {
-        try { Restore-Snapshot $state.Pending } catch { }
-        $state.Pending = $null
-        Save-State $state
+        try {
+            Restore-Snapshot $state.Pending
+            $state.Pending = $null
+            Save-State $state
+            Write-Log "boot: pending snapshot restored"
+        }
+        catch {
+            Write-Log "boot: recovery failed; Pending retained and stored tweaks not reapplied: $($_.Exception.Message)"
+            throw
+        }
     }
     Apply-StoredGoodTweaks 'boot'
 }
