@@ -17,7 +17,7 @@
         <local:CardWidthConverter x:Key="CardWidth" />
         <!-- ELITE top navigation and secondary action controls. -->
         <Style x:Key="EliteTopNav" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#B8C0C4" />
+            <Setter Property="Foreground" Value="#B8C8DC" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="1" />
@@ -34,13 +34,13 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#252C30" />
-                                <Setter Property="Foreground" Value="#F4F7F8" />
+                                <Setter TargetName="Surface" Property="Background" Value="#1B2B40" />
+                                <Setter Property="Foreground" Value="#F4F8FF" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#62C7ED" />
-                                <Setter TargetName="Surface" Property="BorderBrush" Value="#62C7ED" />
-                                <Setter Property="Foreground" Value="#07141B" />
+                                <Setter TargetName="Surface" Property="Background" Value="#00B4F4" />
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#00B4F4" />
+                                <Setter Property="Foreground" Value="#071725" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
                         </ControlTemplate.Triggers>
@@ -49,9 +49,9 @@
             </Setter>
         </Style>
         <Style x:Key="EliteSecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#242A2E" />
-            <Setter Property="BorderBrush" Value="#3A444A" />
-            <Setter Property="Foreground" Value="#E9EFF2" />
+            <Setter Property="Background" Value="#17263A" />
+            <Setter Property="BorderBrush" Value="#2B4058" />
+            <Setter Property="Foreground" Value="#EAF3FF" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
@@ -1628,7 +1628,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="{Binding Games.WizardStepNumberText}" FontSize="11"
-                                                   FontWeight="SemiBold" Foreground="#62C7ED" />
+                                                   FontWeight="SemiBold" Foreground="#00B4F4" />
                                         <TextBlock Text="{Binding Games.WizardStepTitle}" FontSize="19"
                                                    FontWeight="SemiBold" Margin="0,3,0,0" />
                                         <TextBlock Text="{Binding Games.WizardStepDescription}" FontSize="11.5"
@@ -1636,12 +1636,12 @@
                                                    Margin="0,4,12,0" />
                                     </StackPanel>
                                     <TextBlock Grid.Column="1" Text="ELITE SETUP" FontSize="9.5"
-                                               FontWeight="Bold" Foreground="#62C7ED"
+                                               FontWeight="Bold" Foreground="#00B4F4"
                                                VerticalAlignment="Top" />
                                 </Grid>
                                 <ProgressBar Grid.Row="1" Value="{Binding Games.WizardProgress, Mode=OneWay}" Maximum="100"
                                              Height="5" Margin="0,12,0,10" Background="#39444A"
-                                             Foreground="#62C7ED" BorderThickness="0" />
+                                             Foreground="#00B4F4" BorderThickness="0" />
                                 <TextBlock Grid.Row="2" Text="{Binding Games.WizardStepStatusText}"
                                            FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextWrapping="Wrap" Margin="0,0,0,10" />
@@ -1695,12 +1695,12 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsSelected" Value="True">
-                                                        <Setter TargetName="TabBorder" Property="Background" Value="#62C7ED" />
-                                                        <Setter TargetName="TabBorder" Property="BorderBrush" Value="#62C7ED" />
+                                                        <Setter TargetName="TabBorder" Property="Background" Value="#00B4F4" />
+                                                        <Setter TargetName="TabBorder" Property="BorderBrush" Value="#00B4F4" />
                                                         <Setter Property="Foreground" Value="#10232B" />
                                                     </Trigger>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="TabBorder" Property="BorderBrush" Value="#62C7ED" />
+                                                        <Setter TargetName="TabBorder" Property="BorderBrush" Value="#00B4F4" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -1724,7 +1724,7 @@
                                                        TextWrapping="Wrap" Margin="0,5,12,0" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="1" Text="ДИАГНОСТИКА" FontSize="10" FontWeight="Bold"
-                                                   Foreground="#62C7ED" VerticalAlignment="Center" />
+                                                   Foreground="#00B4F4" VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
                             </TabItem>
@@ -1744,7 +1744,7 @@
                                                        TextWrapping="Wrap" Margin="0,5,12,0" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="1" Text="ДИАГНОСТИКА" FontSize="10" FontWeight="Bold"
-                                                   Foreground="#62C7ED" VerticalAlignment="Center" />
+                                                   Foreground="#00B4F4" VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
                             </TabItem>
@@ -1764,7 +1764,7 @@
                                                        TextWrapping="Wrap" Margin="0,5,12,0" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="1" Text="ДИАГНОСТИКА" FontSize="10" FontWeight="Bold"
-                                                   Foreground="#62C7ED" VerticalAlignment="Center" />
+                                                   Foreground="#00B4F4" VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
                             </TabItem>
