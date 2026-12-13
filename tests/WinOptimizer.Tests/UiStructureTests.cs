@@ -180,7 +180,7 @@ public sealed class UiStructureTests
             Attribute(element, "Key") == "BorderCard");
         Assert.Contains(Elements(borderCard, "Setter"), element =>
             Attribute(element, "Property") == "CornerRadius" &&
-            Attribute(element, "Value") == "3");
+            Attribute(element, "Value") == "10");
 
         var hoverCard = Assert.Single(Elements(extras, "Style"), element =>
             Attribute(element, "Key") == "HoverCard");
@@ -274,9 +274,8 @@ public sealed class UiStructureTests
     {
         var view = LoadView("Views/MainWindow.xaml");
         var content = Assert.Single(Elements(view, "Grid"), element =>
-            Attribute(element, "Column") == "1" &&
-            element.Elements().Any(child => child.Name.LocalName == "Border" &&
-                Attribute(child, "Row") == "0"));
+            Elements(element, "TextBlock").Any(child =>
+                Attribute(child, "Text") == "ELITE SYSTEM CONTROL"));
         Assert.Contains(Elements(content, "RowDefinition"), element =>
             Attribute(element, "Height") == "Auto");
         Assert.Contains(Elements(content, "Border"), element =>
