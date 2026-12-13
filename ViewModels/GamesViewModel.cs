@@ -171,7 +171,7 @@ public sealed class GamesViewModel : ObservableObject
         DetectHardwareCommand = new AsyncRelayCommand(async () =>
         {
             IsBusy = true;
-            try { await EnsureHardwareAsync(force: true); }
+            try { await DetectHardwareOnlyAsync(); }
             finally { IsBusy = false; }
         }, () => !IsBusy, Report);
 
@@ -462,6 +462,24 @@ public sealed class GamesViewModel : ObservableObject
         OnPropertyChanged(nameof(HardwareMemorySummary));
         OnPropertyChanged(nameof(HardwareGpuSummary));
         OnPropertyChanged(nameof(HardwareDisplaySummary));
+    }
+
+    /// <summary>
+    /// Собирает локальные сведения об оборудовании без сетевых запросов и расчётных benchmark-таблиц.
+    /// Диагностика должна оставаться доступной офлайн и не менять настройки Windows.
+    /// </summary>
+    private async Task DetectHardwareOnlyAsync()
+    {
+        Status = "Определяю оборудование…";
+        _profile = await _hardware.CollectAsync();
+        NotifyHardwareDetailsChanged();
+
+        HardwareSummary =
+            $"Процессор: {(_profile.CpuName.Length > 0 ? _profile.CpuName : "не определён")} · " +
+            $"Память: {(_profile.RamGb > 0 ? $"{_profile.RamGb:0.#} ГБ" : "не определена")} · " +
+            $"Видеокарта: {(_profile.GpuName.Length > 0 ? _profile.GpuName : "не определена")}";
+
+        Status = "Оборудование определено локально. Сетевые benchmark-данные загружаются только при подборе настроек игры.";
     }
 
     private async Task EnsureHardwareAsync(bool force = false)
