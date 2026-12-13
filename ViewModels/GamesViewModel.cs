@@ -516,6 +516,7 @@ public sealed class GamesViewModel : ObservableObject
         OnPropertyChanged(nameof(HardwareMemorySummary));
         OnPropertyChanged(nameof(HardwareGpuSummary));
         OnPropertyChanged(nameof(HardwareDisplaySummary));
+        OnPropertyChanged(nameof(WizardStepStatusText));
     }
 
     /// <summary>
@@ -629,6 +630,8 @@ public sealed class GamesViewModel : ObservableObject
             OnPropertyChanged(nameof(HasGames));
             OnPropertyChanged(nameof(GameCountText));
             OnPropertyChanged(nameof(EnabledGameCount));
+            OnPropertyChanged(nameof(WizardStepDescription));
+            OnPropertyChanged(nameof(WizardStepStatusText));
             if (GameBoostInstalled && GameBoostRunning) await SyncGameBoostGamesAsync();
             else if (GameBoostInstalled) GameBoostStatus = "Служба остановлена. Нажмите «Установить службу» для восстановления.";
             Status = Games.Count == 0
