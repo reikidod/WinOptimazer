@@ -365,12 +365,45 @@
         <!-- ============ Содержимое ============ -->
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
+            <!-- ELITE top navigation replaces the legacy sidebar. -->
+            <Border Grid.Row="0" Background="#111315" BorderBrush="#30383D" BorderThickness="0,0,0,1" Padding="24,12">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+                        <Border Width="38" Height="38" CornerRadius="8" Background="#20262A" BorderBrush="#39444A" BorderThickness="1" ClipToBounds="True">
+                            <Image Source="{StaticResource WinOptimizerAppIcon}" Stretch="Uniform" />
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="WinOptimizer" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="ELITE SYSTEM CONTROL" FontSize="9" Foreground="#8E989D" />
+                        </StackPanel>
+                    </StackPanel>
+                    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" CanContentScroll="False">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <RadioButton Content="Главная" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsDashboardPage, Mode=TwoWay}" />
+                            <RadioButton Content="Оптимизация" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsTweaksPage, Mode=TwoWay}" Visibility="{Binding Settings.ShowTweaksTab, Converter={StaticResource BoolToVis}}" />
+                            <RadioButton Content="Приложения" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsApplicationsGroupPage, Mode=TwoWay}" Visibility="{Binding Settings.ShowApplicationsGroup, Converter={StaticResource BoolToVis}}" />
+                            <RadioButton Content="Игры" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsGamesPage, Mode=TwoWay}" Visibility="{Binding Settings.ShowGamesTab, Converter={StaticResource BoolToVis}}" />
+                            <RadioButton Content="Мой ПК" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsSystemPage, Mode=TwoWay}" Visibility="{Binding Settings.ShowSystemTab, Converter={StaticResource BoolToVis}}" />
+                            <RadioButton Content="Задержка" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsInterruptAffinityPage, Mode=TwoWay}" />
+                            <RadioButton Content="Обслуживание" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsMaintenancePage, Mode=TwoWay}" Visibility="{Binding Settings.ShowMaintenanceTab, Converter={StaticResource BoolToVis}}" />
+                            <RadioButton Content="Настройки" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsSettingsPage, Mode=TwoWay}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding VersionLabel}" FontSize="10" Foreground="#8E989D" VerticalAlignment="Center" Margin="8,0,12,0" />
+                        <Button Content="Обновления" Command="{Binding CheckUpdateCommand}" Style="{StaticResource EliteSecondaryButton}" Padding="12,8" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!-- Главная: обновлённый центр управления Windows -->
-            <Grid Visibility="{Binding IsDashboardPage, Converter={StaticResource BoolToVis}}"
+            <Grid Grid.Row="1" Visibility="{Binding IsDashboardPage, Converter={StaticResource BoolToVis}}"
                   local:Motion.PageTransition="True" Margin="30,24,24,14">
                 <ScrollViewer Style="{StaticResource OverlayScroll}"
                               VerticalScrollBarVisibility="Auto"
@@ -703,7 +736,7 @@
             </Grid>
 
             <!-- Страница «Твики» -->
-            <Grid Visibility="{Binding IsTweaksPage, Converter={StaticResource BoolToVis}}"
+            <Grid Grid.Row="1" Visibility="{Binding IsTweaksPage, Converter={StaticResource BoolToVis}}"
                   IsEnabled="{Binding IsTweakStateReady}"
                   local:Motion.PageTransition="True" Margin="28,24,16,12">
                 <Grid.RowDefinitions>
@@ -974,7 +1007,7 @@
             </Grid>
 
             <!-- Страница «Характеристики ПК» -->
-            <Grid Visibility="{Binding IsSystemPage, Converter={StaticResource BoolToVis}}" local:Motion.PageTransition="True" Margin="32,28,16,12">
+            <Grid Grid.Row="1" Visibility="{Binding IsSystemPage, Converter={StaticResource BoolToVis}}" local:Motion.PageTransition="True" Margin="32,28,16,12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -1209,7 +1242,7 @@
             </Grid>
 
             <!-- ============ Аппаратная задержка и прерывания ============ -->
-            <Grid Visibility="{Binding IsInterruptAffinityPage, Converter={StaticResource BoolToVis}}"
+            <Grid Grid.Row="1" Visibility="{Binding IsInterruptAffinityPage, Converter={StaticResource BoolToVis}}"
                   local:Motion.PageTransition="True" Margin="32,28,16,12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -1333,7 +1366,7 @@
             </Grid>
 
             <!-- ============ MS Store ============ -->
-            <Grid Visibility="{Binding IsStorePage, Converter={StaticResource BoolToVis}}" local:Motion.PageTransition="True" Margin="32,28,16,12">
+            <Grid Grid.Row="1" Visibility="{Binding IsStorePage, Converter={StaticResource BoolToVis}}" local:Motion.PageTransition="True" Margin="32,28,16,12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -1507,7 +1540,7 @@
 
 
             <!-- ============ Игровой центр ============ -->
-            <Grid Visibility="{Binding IsGamesPage, Converter={StaticResource BoolToVis}}"
+            <Grid Grid.Row="1" Visibility="{Binding IsGamesPage, Converter={StaticResource BoolToVis}}"
                   local:Motion.PageTransition="True" Margin="28,22,18,12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -1956,11 +1989,11 @@
             </Grid>
 
             <!-- Вторая половина страниц: обслуживание, debloat, приложения, настройки -->
-            <local:MainWindowPages Grid.Row="0" DataContext="{Binding}" />
+            <local:MainWindowPages Grid.Row="1" DataContext="{Binding}" />
 
 
             <!-- Строка состояния -->
-            <Border Grid.Row="1" Background="{DynamicResource BgSidebarBrush}"
+            <Border Grid.Row="2" Background="{DynamicResource BgSidebarBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
                 <Grid Margin="32,0,24,0" MinHeight="40">
                     <Grid.ColumnDefinitions>
