@@ -419,13 +419,17 @@ public sealed class GamesViewModel : ObservableObject
         get => _hardwareSummary;
         private set
         {
-            if (SetField(ref _hardwareSummary, value)) OnPropertyChanged(nameof(HasHardware));
+            if (SetField(ref _hardwareSummary, value))
+            {
+                OnPropertyChanged(nameof(HasHardware));
+                OnPropertyChanged(nameof(HardwareStatusText));
+            }
         }
     }
 
     public bool HasHardware => !string.IsNullOrEmpty(_hardwareSummary);
 
-    public string HardwareStatusText => HasHardware
+    public string HardwareStatusText => _profile is not null
         ? "Оборудование обнаружено · значения получены из системной диагностики"
         : "Оборудование ещё не проверено · диагностика не изменяет настройки Windows";
 
