@@ -60,7 +60,7 @@
             <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="18,16" />
             <Setter Property="Margin" Value="0,0,12,10" />
             <Setter Property="Effect" Value="{x:Null}" />
@@ -454,7 +454,7 @@
                         <!-- Главная статус-панель: рабочая панель, а не декоративный баннер. -->
                         <Border Background="{DynamicResource BgCardBrush}"
                                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                                CornerRadius="2" Padding="0" Margin="0,0,0,16">
+                                CornerRadius="10" Padding="0" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="4" />
