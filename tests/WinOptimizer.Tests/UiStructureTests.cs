@@ -281,9 +281,9 @@ public sealed class UiStructureTests
         Assert.Contains(Elements(content, "RowDefinition"), element =>
             Attribute(element, "Height") == "Auto");
         Assert.Contains(Elements(content, "Border"), element =>
-            Attribute(element, "Row") == "2");
+            Attribute(element, "Grid.Row") == "2");
         Assert.Contains(Elements(content, "Grid"), element =>
-            Attribute(element, "Row") == "1");
+            Attribute(element, "Grid.Row") == "1");
     }
 
     [Fact]
