@@ -15,6 +15,46 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <local:CardWidthConverter x:Key="CardWidth" />
+        <!-- ELITE top navigation and secondary action controls. -->
+        <Style x:Key="EliteTopNav" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#B8C0C4" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="13,10" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#252C30" />
+                                <Setter Property="Foreground" Value="#F4F7F8" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#62C7ED" />
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#62C7ED" />
+                                <Setter Property="Foreground" Value="#07141B" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="EliteSecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#242A2E" />
+            <Setter Property="BorderBrush" Value="#3A444A" />
+            <Setter Property="Foreground" Value="#E9EFF2" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
         <!-- Control Center: dense, squared telemetry surfaces; no floating-card aesthetic. -->
         <Style x:Key="DashboardCard" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
