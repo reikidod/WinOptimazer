@@ -106,7 +106,7 @@
 
     <Grid x:Name="RootGrid" ClipToBounds="True">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="240" />
+            <ColumnDefinition Width="0" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -129,7 +129,7 @@
         </Grid>
 
         <!-- ============ Боковая панель ============ -->
-        <Border x:Name="SidebarPanel" Background="{DynamicResource BgSidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" Panel.ZIndex="1">
+        <Border x:Name="SidebarPanel" Visibility="Collapsed" Background="{DynamicResource BgSidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" Panel.ZIndex="1">
             <Grid Margin="10,20,10,14">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
