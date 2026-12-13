@@ -276,7 +276,7 @@ public sealed class UiStructureTests
         var content = Assert.Single(Elements(view, "Grid"), element =>
             Attribute(element, "Name") == "ContentHost");
         var rowDefinitions = Assert.Single(content.Elements(), element =>
-            element.Name.LocalName == "RowDefinitions");
+            element.Name.LocalName.EndsWith("RowDefinitions", StringComparison.Ordinal));
         Assert.Equal(3, rowDefinitions.Elements().Count());
         Assert.Contains(Elements(content, "RowDefinition"), element =>
             Attribute(element, "Height") == "Auto");
