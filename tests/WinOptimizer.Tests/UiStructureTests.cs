@@ -141,9 +141,9 @@ public sealed class UiStructureTests
     {
         var view = LoadView("Views/MainWindow.xaml");
         Assert.Contains(Elements(view, "TextBlock"), element =>
-            Attribute(element, "Text") == "СИСТЕМНЫЙ МОНИТОР  /  WINOPTIMIZER");
+            Attribute(element, "Text") == "ELITE");
         Assert.Contains(Elements(view, "TextBlock"), element =>
-            Attribute(element, "Text") == "Состояние компьютера");
+            Attribute(element, "Text") == "Все инструменты оптимизации Windows");
         Assert.Contains(Elements(view, "Button"), element =>
             Attribute(element, "Content") == "Обновить данные");
     }
