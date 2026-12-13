@@ -709,6 +709,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
@@ -1520,17 +1521,135 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Игры" Style="{StaticResource PageTitle}" />
-                        <TextBlock Text="{Binding Games.GameCountText}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" />
-                        <TextBlock Text="Профили игр, производительность GPU, подбор настроек и игровые инструменты."
-                                   Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,3,0,0" />
+                        <TextBlock Text="ELITE" FontSize="42" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                   CharacterSpacing="90" />
+                        <TextBlock Text="Все инструменты для настройки игрового ПК" Style="{StaticResource SecondaryText}"
+                                   FontSize="14" Margin="2,2,0,0" />
+                        <TextBlock Text="Разгон и тонкая настройка" FontSize="21" FontWeight="Medium"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="2,16,0,0" />
+                        <TextBlock Text="{Binding Games.GameCountText}" Style="{StaticResource SecondaryText}"
+                                   FontSize="11" Margin="2,4,0,0" />
                     </StackPanel>
                     <Button Grid.Column="1" Content="Найти игры" Style="{StaticResource AccentButton}"
                             VerticalAlignment="Center" Padding="16,10" Command="{Binding Games.ScanCommand}" />
                 </Grid>
 
+                <!-- ELITE hardware categories: diagnostics only; no overclocking values are written here. -->
+                <Border Grid.Row="1" Background="#1B1E1D" BorderBrush="#343A38" BorderThickness="1"
+                        CornerRadius="8" Padding="16" Margin="0,0,12,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Оборудование" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding Games.HardwareStatusText}" FontSize="11"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Определить оборудование" Style="{StaticResource AccentButton}"
+                                    Command="{Binding Games.DetectHardwareCommand}" VerticalAlignment="Center" />
+                        </Grid>
+                        <TabControl MinHeight="142" Background="Transparent" BorderThickness="0"
+                                    AutomationProperties.Name="Категории оборудования">
+                            <TabControl.Resources>
+                                <Style TargetType="TabItem">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                    <Setter Property="FontSize" Value="15" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="Padding" Value="18,9" />
+                                    <Setter Property="Margin" Value="0,0,8,8" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="TabItem">
+                                                <Border x:Name="TabBorder" Background="#292D2C" BorderBrush="#3A403E"
+                                                        BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"
+                                                                      VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="TabBorder" Property="Background" Value="#62C7ED" />
+                                                        <Setter TargetName="TabBorder" Property="BorderBrush" Value="#62C7ED" />
+                                                        <Setter Property="Foreground" Value="#10232B" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="TabBorder" Property="BorderBrush" Value="#62C7ED" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </TabControl.Resources>
+                            <TabItem Header="▦  Процессор">
+                                <Border Background="#202423" BorderBrush="#343A38" BorderThickness="1"
+                                        CornerRadius="7" Padding="14" Margin="0,0,0,4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Games.HardwareCpuSummary}" FontSize="16"
+                                                       FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="Модель, ядра, потоки и базовая частота из доступных системных данных."
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11"
+                                                       TextWrapping="Wrap" Margin="0,5,12,0" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="ДИАГНОСТИКА" FontSize="10" FontWeight="Bold"
+                                                   Foreground="#62C7ED" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="▤  Память">
+                                <Border Background="#202423" BorderBrush="#343A38" BorderThickness="1"
+                                        CornerRadius="7" Padding="14" Margin="0,0,0,4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Games.HardwareMemorySummary}" FontSize="16"
+                                                       FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="Объём установленной физической памяти. Частоты и тайминги пока не изменяются."
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11"
+                                                       TextWrapping="Wrap" Margin="0,5,12,0" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="ДИАГНОСТИКА" FontSize="10" FontWeight="Bold"
+                                                   Foreground="#62C7ED" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="▣  Видеокарта">
+                                <Border Background="#202423" BorderBrush="#343A38" BorderThickness="1"
+                                        CornerRadius="7" Padding="14" Margin="0,0,0,4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Games.HardwareGpuSummary}" FontSize="16"
+                                                       FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Games.HardwareDisplaySummary}"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11"
+                                                       TextWrapping="Wrap" Margin="0,5,12,0" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="ДИАГНОСТИКА" FontSize="10" FontWeight="Bold"
+                                                   Foreground="#62C7ED" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </TabItem>
+                        </TabControl>
+                    </StackPanel>
+                </Border>
+
                 <!-- Состояние Game Boost и быстрые настройки -->
-                <Border Grid.Row="1" Style="{StaticResource BorderCard}" Margin="0,0,12,14" Padding="16">
+                <Border Grid.Row="2" Style="{StaticResource BorderCard}" Margin="0,0,12,14" Padding="16">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -1592,7 +1711,7 @@
                 </Border>
 
                 <!-- Инструменты и фильтры -->
-                <Grid Grid.Row="2">
+                <Grid Grid.Row="3">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
