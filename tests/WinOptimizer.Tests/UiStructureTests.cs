@@ -59,10 +59,10 @@ public sealed class UiStructureTests
 
         foreach (var (key, value) in new[]
         {
-            ("BgWindowColor", "#101418"),
-            ("BgSidebarColor", "#151A1F"),
-            ("BgCardColor", "#1A2127"),
-            ("AccentColor", "#00C58E")
+            ("BgWindowColor", "#111315"),
+            ("BgSidebarColor", "#171A1C"),
+            ("BgCardColor", "#1D2225"),
+            ("AccentColor", "#62C7ED")
         })
         {
             Assert.Contains(Elements(theme, "Color"), element =>
@@ -89,7 +89,7 @@ public sealed class UiStructureTests
             Attribute(element, "Key") == "DashboardCard");
         Assert.Contains(Elements(dashboardCard, "Setter"), element =>
             Attribute(element, "Property") == "CornerRadius" &&
-            Attribute(element, "Value") == "4");
+            Attribute(element, "Value") == "10");
         Assert.Contains(Elements(dashboardCard, "Setter"), element =>
             Attribute(element, "Property") == "Effect" &&
             Attribute(element, "Value") == "{x:Null}");
@@ -105,7 +105,7 @@ public sealed class UiStructureTests
                 Attribute(element, "Key") == "BorderCard");
             Assert.Contains(Elements(borderCard, "Setter"), element =>
                 Attribute(element, "Property") == "CornerRadius" &&
-                Attribute(element, "Value") == "3");
+                Attribute(element, "Value") == "10");
         }
     }
 
@@ -186,7 +186,7 @@ public sealed class UiStructureTests
             Attribute(element, "Key") == "HoverCard");
         Assert.Contains(Elements(hoverCard, "Border"), element =>
             Attribute(element, "Name") == "Card" &&
-            Attribute(element, "CornerRadius") == "4" &&
+            Attribute(element, "CornerRadius") == "10" &&
             Attribute(element, "BorderThickness") == "1");
     }
 
@@ -232,36 +232,29 @@ public sealed class UiStructureTests
     }
 
     [Fact]
-    public void MainShell_SupportsCompactAndExpandedSidebarModes()
+    public void MainShell_UsesELITEHorizontalNavigationInsteadOfLegacySidebar()
     {
         var view = LoadView("Views/MainWindow.xaml");
         var root = Assert.Single(Elements(view, "Grid"), element =>
             Attribute(element, "Name") == "RootGrid");
-        var column = Assert.Single(Elements(root, "ColumnDefinition"), element =>
-            Attribute(element, "Name") == "SidebarColumn");
-        Assert.Equal("240", Attribute(column, "Width"));
+        Assert.Contains(Elements(root, "ColumnDefinition"), element =>
+            Attribute(element, "Width") == "0");
 
-        var navigation = Elements(root, "RadioButton")
-            .Where(element => Attribute(element, "ToolTip") is not null)
-            .ToArray();
-        Assert.Equal(8, navigation.Length);
-        Assert.All(navigation, item =>
-            Assert.Equal("{StaticResource SidebarNavigationButton}", Attribute(item, "Style")));
+        var sidebar = Assert.Single(Elements(root, "Border"), element =>
+            Attribute(element, "Name") == "SidebarPanel");
+        Assert.Equal("Collapsed", Attribute(sidebar, "Visibility"));
 
-        foreach (var label in new[] { "Главная", "Оптимизация", "Приложения", "Игры",
-                                      "Мой ПК", "Задержка и прерывания", "Обслуживание", "Настройки" })
-        {
-            Assert.Contains(Elements(root, "TextBlock"), element =>
-                Attribute(element, "Text") == label &&
-                Attribute(element, "Visibility")?.Contains("IsSidebarExpanded", StringComparison.Ordinal) == true);
-        }
-
-        Assert.Contains(Elements(view, "Style"), element =>
-            Attribute(element, "Key") == "SidebarNavigationButton");
-        Assert.Contains(Elements(view, "Style"), element =>
-            Attribute(element, "Key") == "SidebarNavigationIcon");
-        Assert.DoesNotContain(Elements(root, "Button"), element =>
-            Attribute(element, "Style") == "{StaticResource SidebarHandleButton}");
+        var navigation = Assert.Single(Elements(view, "Style"), element =>
+            Attribute(element, "Key") == "EliteTopNav");
+        Assert.Contains(Elements(view, "RadioButton"), element =>
+            Attribute(element, "Content") == "Главная" &&
+            Attribute(element, "Style") == "{StaticResource EliteTopNav}");
+        Assert.Contains(Elements(view, "RadioButton"), element =>
+            Attribute(element, "Content") == "Игры" &&
+            Attribute(element, "Style") == "{StaticResource EliteTopNav}");
+        Assert.Contains(Elements(navigation, "Setter"), element =>
+            Attribute(element, "Property") == "Padding" &&
+            Attribute(element, "Value") == "13,10");
     }
 
     [Fact]
@@ -275,33 +268,19 @@ public sealed class UiStructureTests
     }
 
     [Fact]
-    public void MainShell_SidebarModeCanBeToggledAndPersisted()
+    public void MainShell_UsesThreeRowLayoutForTopNavigationContentAndStatus()
     {
         var view = LoadView("Views/MainWindow.xaml");
-
-        var column = Assert.Single(Elements(view, "ColumnDefinition"), element =>
-            Attribute(element, "Name") == "SidebarColumn");
-        Assert.Equal("240", Attribute(column, "Width"));
-        Assert.Contains(Elements(view, "Border"), element => Attribute(element, "Name") == "SidebarPanel");
-
-        Assert.Contains(Elements(view, "Button"), element =>
-            Attribute(element, "Style") == "{StaticResource SidebarToggleButton}" &&
-            Attribute(element, "Command") == "{Binding ToggleSidebarCommand}");
-
-        var toggleStyle = Assert.Single(Elements(view, "Style"), element =>
-            Attribute(element, "Key") == "SidebarToggleButton");
-        Assert.Contains(Elements(toggleStyle, "Setter"), element =>
-            Attribute(element, "Property") == "Content" &&
-            Attribute(element, "Value") == "‹");
-        Assert.Contains(Elements(toggleStyle, "DataTrigger"), element =>
-            Attribute(element, "Value") == "False" &&
-            Elements(element, "Setter").Any(setter =>
-                Attribute(setter, "Property") == "Content" &&
-                Attribute(setter, "Value") == "›"));
-        Assert.Contains(Elements(view, "KeyBinding"), element =>
-            Attribute(element, "Key") == "B" &&
-            Attribute(element, "Modifiers") == "Control" &&
-            Attribute(element, "Command") == "{Binding ToggleSidebarCommand}");
+        var content = Assert.Single(Elements(view, "Grid"), element =>
+            Attribute(element, "Column") == "1" &&
+            element.Elements().Any(child => child.Name.LocalName == "Border" &&
+                Attribute(child, "Grid.Row") == "0"));
+        Assert.Contains(Elements(content, "RowDefinition"), element =>
+            Attribute(element, "Height") == "Auto");
+        Assert.Contains(Elements(content, "Border"), element =>
+            Attribute(element, "Grid.Row") == "2");
+        Assert.Contains(Elements(content, "Grid"), element =>
+            Attribute(element, "Grid.Row") == "1");
     }
 
     [Fact]
