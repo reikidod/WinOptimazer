@@ -128,11 +128,11 @@ public sealed class UiStructureTests
         var gamePage = Assert.Single(Elements(main, "Grid"), element =>
             Attribute(element, "Visibility") == "{Binding IsGamesPage, Converter={StaticResource BoolToVis}}");
 
-        Assert.Empty(Elements(gamePage, "Border").Where(element =>
-            double.TryParse(Attribute(element, "CornerRadius"), out var radius) && radius > 16));
+        Assert.DoesNotContain(Elements(gamePage, "Border"), element =>
+            double.TryParse(Attribute(element, "CornerRadius"), out var radius) && radius > 16);
 
         var utilityPages = LoadView("Views/MainWindowPages.xaml");
-        Assert.Empty(Elements(utilityPages, "Border").Where(element =>
+        Assert.DoesNotContain(Elements(utilityPages, "Border"), element =>
             double.TryParse(Attribute(element, "CornerRadius"), out var radius) && radius > 16));
     }
 
@@ -274,8 +274,8 @@ public sealed class UiStructureTests
     {
         var view = LoadView("Views/MainWindow.xaml");
         var content = Assert.Single(Elements(view, "Grid"), element =>
-            Elements(element, "TextBlock").Any(child =>
-                Attribute(child, "Text") == "ELITE SYSTEM CONTROL"));
+            Attribute(element, "Column") == "1" &&
+            Elements(element, "RowDefinition").Count() == 3);
         Assert.Contains(Elements(content, "RowDefinition"), element =>
             Attribute(element, "Height") == "Auto");
         Assert.Contains(Elements(content, "Border"), element =>
