@@ -67,16 +67,16 @@ jobs:
           if ($lines -lt 200) {
             throw "DarkTheme.xaml слишком короткий ($lines строк) — возможна обрезка"
           }
-          Write-Host "DarkTheme.xaml ELITE tokens и стили в порядке ($lines строк)"
+          Write-Host "DarkTheme.xaml FrameRAM tokens и стили в порядке ($lines строк)"
 
       - name: Validate ThemeManager FrameRAM palette
         shell: pwsh
         run: |
           $src = Get-Content -Raw dll/WinOptimizer.Settings/ThemeManager.cs
-          if ($src -notmatch '#39DDA7') { throw 'ThemeManager: акцент #62C7ED не найден' }
-          if ($src -notmatch '#0B1118') { throw 'ThemeManager: BgWindow #111315 не найден' }
-          if ($src -notmatch '#17996F') { throw 'ThemeManager: AccentStrong #176B8A не найден' }
-          if ($src -notmatch 'FrameRAM Aurora') { throw 'ThemeManager: имя темы ELITE Graphite не найдено' }
+          if ($src -notmatch '#39DDA7') { throw 'ThemeManager: акцент #39DDA7 не найден' }
+          if ($src -notmatch '#0B1118') { throw 'ThemeManager: BgWindow #0B1118 не найден' }
+          if ($src -notmatch '#17996F') { throw 'ThemeManager: AccentStrong #17996F не найден' }
+          if ($src -notmatch 'FrameRAM Aurora') { throw 'ThemeManager: имя темы FrameRAM Aurora не найдено' }
           Write-Host 'ThemeManager FrameRAM Aurora palette is valid'
 
       - name: Guard UiStructureTests is complete
@@ -86,7 +86,7 @@ jobs:
           $lines = (Get-Content $path).Count
           $text = Get-Content -Raw $path
           if ($lines -lt 200) {
-            throw "UiStructureTests.cs обрезан ($lines строк). Восстановите полный файл (см. commit 69cc17a) и обновите цвета ELITE."
+            throw "UiStructureTests.cs обрезан ($lines строк). Восстановите полный файл и обновите FrameRAM assertions."
           }
           if ($text -like '*PLACEHOLDER*' -or $text -like '*Remainder of file must be restored*') {
             throw 'UiStructureTests.cs содержит заглушку — восстановите полный файл'
