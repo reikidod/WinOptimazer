@@ -59,10 +59,10 @@ public sealed class UiStructureTests
 
         foreach (var (key, value) in new[]
         {
-            ("BgWindowColor", "#111315"),
-            ("BgSidebarColor", "#171A1C"),
-            ("BgCardColor", "#1D2225"),
-            ("AccentColor", "#62C7ED")
+            ("BgWindowColor", "#0D1625"),
+            ("BgSidebarColor", "#111D2E"),
+            ("BgCardColor", "#17263A"),
+            ("AccentColor", "#00B4F4")
         })
         {
             Assert.Contains(Elements(theme, "Color"), element =>
@@ -352,11 +352,11 @@ public sealed class UiStructureTests
     public void SignalPalette_IsPresentInDarkTheme()
     {
         var theme = File.ReadAllText(Path.Combine(RepositoryRoot(), "Themes/DarkTheme.xaml"));
-        Assert.Contains("#111315", theme);
-        Assert.Contains("#171A1C", theme);
-        Assert.Contains("#1D2225", theme);
-        Assert.Contains("#62C7ED", theme);
-        Assert.Contains("#176B8A", theme);
+        Assert.Contains("#0D1625", theme);
+        Assert.Contains("#111D2E", theme);
+        Assert.Contains("#17263A", theme);
+        Assert.Contains("#00B4F4", theme);
+        Assert.Contains("#0078D4", theme);
         Assert.Contains("AccentButton", theme);
         Assert.Contains("NavButton", theme);
     }
