@@ -89,6 +89,38 @@ public static class TweakCatalog
             sizeMb);
     }
 
+    private static ITweak[] NagleTweaks(BackupStore backup)
+    {
+        const string interfacesPath = @"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces";
+        using var root = Registry.LocalMachine.OpenSubKey(interfacesPath, writable: false);
+        if (root is null) return [];
+
+        var entries = new List<RegistryEntry>();
+        foreach (var interfaceId in root.GetSubKeyNames())
+        {
+            if (!Guid.TryParse(interfaceId, out _)) continue;
+            var key = interfacesPath + @"\" + interfaceId;
+            entries.Add(new RegistryEntry(RegistryHive.LocalMachine, key, "TcpAckFrequency", RegistryValueKind.DWord, 1));
+            entries.Add(new RegistryEntry(RegistryHive.LocalMachine, key, "TCPNoDelay", RegistryValueKind.DWord, 1));
+        }
+
+        if (entries.Count == 0) return [];
+        return
+        [
+            new RegistryTweak(
+                new TweakInfo(
+                    "tcp-nagle-off",
+                    "Меньше задержки в онлайн-играх",
+                    "Настраивает TCP ACK и Nagle отдельно для обнаруженных сетевых интерфейсов. Эффект зависит от игры и сети.",
+                    EvidenceLevel.NoData,
+                    "Параметры применяются только к существующим интерфейсам; Windows сохраняет исходные значения для отката.",
+                    RequiresReboot: false,
+                    Warning: "Экспериментально. Может увеличить сетевой трафик; при проблемах используйте откат.",
+                    Category: "Сеть"),
+                entries.ToArray(), backup)
+        ];
+    }
+
     public static IReadOnlyList<ITweak> Create(BackupStore backup) =>
     [
         // ─── Игры ───
@@ -251,33 +283,7 @@ public static class TweakCatalog
             [new RegistryEntry(RegistryHive.LocalMachine, MultimediaProfile, "SystemResponsiveness", RegistryValueKind.DWord, 10, 20)],
             backup),
 
-        new RegistryTweak(
-            new TweakInfo(
-                "tcp-nagle-off",
-                "Меньше задержки в онлайн-играх",
-                "Отключает склейку мелких сетевых пакетов, из-за которой данные уходят с небольшой паузой.",
-                EvidenceLevel.NoData,
-                "Эффект неоднозначен; на части соединений вреден.",
-                RequiresReboot: false,
-                Warning: "Экспериментально. При проблемах с сетью — откатите.",
-                Category: "Сеть"),
-            [
-                new RegistryEntry(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "TcpAckFrequency", RegistryValueKind.DWord, 1),
-                new RegistryEntry(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "TCPNoDelay", RegistryValueKind.DWord, 1),
-            ],
-            backup),
-
-        new RegistryTweak(
-            new TweakInfo(
-                "tcp-autotuning-normal",
-                "Оптимальная скорость загрузки",
-                "Включает штатную автоподстройку приёма данных. Лучше работает на быстром интернете.",
-                EvidenceLevel.Reasoned,
-                "Соответствует netsh interface tcp set global autotuninglevel=normal.",
-                RequiresReboot: false,
-                Category: "Сеть"),
-            [new RegistryEntry(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "TcpWindowSize", RegistryValueKind.DWord, 0)],
-            backup),
+        ..NagleTweaks(backup),
 
         new RegistryTweak(
             new TweakInfo(
@@ -409,21 +415,6 @@ public static class TweakCatalog
             [
                 new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config", "DODownloadMode", RegistryValueKind.DWord, 0),
                 new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization", "DODownloadMode", RegistryValueKind.DWord, 0),
-            ],
-            backup),
-
-        new RegistryTweak(
-            new TweakInfo(
-                "disable-wifi-power-saving",
-                "Не усыплять Wi‑Fi адаптер",
-                "Адаптер не засыпает для экономии энергии. Меньше обрывов связи на ноутбуках.",
-                EvidenceLevel.NoData,
-                "Полностью режим адаптера лучше выставить в диспетчере устройств; здесь — смежные ключи.",
-                RequiresReboot: false,
-                Category: "Сеть"),
-            [
-                new RegistryEntry(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "DisableDHCPMediaSense", RegistryValueKind.DWord, 0),
-                new RegistryEntry(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "NetworkThrottlingIndex", RegistryValueKind.DWord, unchecked((int)0xFFFFFFFF)),
             ],
             backup),
 
@@ -882,11 +873,14 @@ public static class TweakCatalog
             false, "Игры", backup, null,
             new RegistryEntry(RegistryHive.CurrentUser, @"SOFTWARE\Microsoft\GameBar", "UseNexusForGameBarEnabled", RegistryValueKind.DWord, 0, 1)),
 
-        Reg("hibernate-off", "Отключить гибернацию",
-            "Освобождает на диске место, равное примерно 40% оперативной памяти. Спящий режим продолжит работать.",
-            EvidenceLevel.Reasoned, "Освобождает несколько ГБ на системном диске.",
-            true, "Система", backup, "Режим гибернации станет недоступен. Быстрый запуск тоже работает через hiberfil.sys.",
-            new RegistryEntry(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled", RegistryValueKind.DWord, 0, 1)),
+        new HibernateTweak(
+            new TweakInfo(
+                "hibernate-off", "Отключить гибернацию",
+                "Отключает гибернацию штатной командой Windows и освобождает место, занятое hiberfil.sys.",
+                EvidenceLevel.Reasoned, "Состояние проверяется по системному файлу hiberfil.sys; исходное состояние сохраняется для отката.",
+                true, "Гибернация и быстрый запуск станут недоступны, пока настройка включена.",
+                "Система"),
+            backup),
 
         Reg("menu-delay-0", "Меню открываются мгновенно",
             "Подменю появляются сразу, без паузы около 0,4 секунды.",
