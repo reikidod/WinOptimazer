@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:WinOptimizer.Views"
         Title="WinOptimizer"
-        Width="1240" Height="820" MinWidth="960" MinHeight="640"
+        Width="1320" Height="820" MinWidth="1080" MinHeight="680"
         WindowStartupLocation="CenterScreen"
         Icon="{StaticResource WinOptimizerAppIcon}"
         Background="{DynamicResource BgWindowBrush}"
@@ -146,7 +146,7 @@
 
     <Grid x:Name="RootGrid" ClipToBounds="True">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="0" />
+            <ColumnDefinition x:Name="SidebarColumn" Width="240" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -169,7 +169,7 @@
         </Grid>
 
         <!-- ============ Боковая панель ============ -->
-        <Border x:Name="SidebarPanel" Visibility="Collapsed" Background="{DynamicResource BgSidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" Panel.ZIndex="1">
+        <Border x:Name="SidebarPanel" Visibility="Visible" Background="{DynamicResource BgSidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" Panel.ZIndex="1">
             <Grid Margin="10,20,10,14">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -410,34 +410,28 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- ELITE top navigation replaces the legacy sidebar. -->
-            <Border Grid.Row="0" Background="#111315" BorderBrush="#30383D" BorderThickness="0,0,0,1" Padding="24,12">
+            <!-- Компактная шапка: навигация находится в боковой панели, как в FrameRAM. -->
+            <Border Grid.Row="0" Background="{DynamicResource BgWindowBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                    Padding="26,14">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
-                        <Border Width="38" Height="38" CornerRadius="8" Background="#20262A" BorderBrush="#39444A" BorderThickness="1" ClipToBounds="True">
-                            <Image Source="{StaticResource WinOptimizerAppIcon}" Stretch="Uniform" />
-                        </Border>
-                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="WinOptimizer" FontSize="18" FontWeight="SemiBold" />
-                            <TextBlock Text="ELITE SYSTEM CONTROL" FontSize="9" Foreground="#8E989D" />
-                        </StackPanel>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Центр управления" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Оптимизация, обслуживание и диагностика Windows"
+                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,3,0,0" />
                     </StackPanel>
-                    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" CanContentScroll="False">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <RadioButton Content="Главная" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsDashboardPage, Mode=TwoWay}" />
-                            <RadioButton Content="Оптимизация" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsTweaksPage, Mode=TwoWay}" Visibility="{Binding Settings.ShowTweaksTab, Converter={StaticResource BoolToVis}}" />
-                            <RadioButton Content="Приложения" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsApplicationsGroupPage, Mode=TwoWay}" Visibility="{Binding Settings.ShowApplicationsGroup, Converter={StaticResource BoolToVis}}" />
-                            <RadioButton Content="Игры" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsGamesPage, Mode=TwoWay}" Visibility="{Binding Settings.ShowGamesTab, Converter={StaticResource BoolToVis}}" />
-                            <RadioButton Content="Мой ПК" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsSystemPage, Mode=TwoWay}" Visibility="{Binding Settings.ShowSystemTab, Converter={StaticResource BoolToVis}}" />
-                            <RadioButton Content="Задержка" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsInterruptAffinityPage, Mode=TwoWay}" />
-                            <RadioButton Content="Обслуживание" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsMaintenancePage, Mode=TwoWay}" Visibility="{Binding Settings.ShowMaintenanceTab, Converter={StaticResource BoolToVis}}" />
-                            <RadioButton Content="Настройки" GroupName="TopPages" Style="{StaticResource EliteTopNav}" IsChecked="{Binding IsSettingsPage, Mode=TwoWay}" />
-                        </StackPanel>
-                    </ScrollViewer>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding VersionLabel}" FontSize="10" Foreground="#8E989D" VerticalAlignment="Center" Margin="8,0,12,0" />
-                        <Button Content="Обновления" Command="{Binding CheckUpdateCommand}" Style="{StaticResource EliteSecondaryButton}" Padding="12,8" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding VersionLabel}" FontSize="11"
+                                   Foreground="{DynamicResource TextDimBrush}"
+                                   VerticalAlignment="Center" Margin="8,0,12,0" />
+                        <Button Content="Обновления" Command="{Binding CheckUpdateCommand}"
+                                Style="{StaticResource EliteSecondaryButton}" Padding="14,8" />
                     </StackPanel>
                 </Grid>
             </Border>
