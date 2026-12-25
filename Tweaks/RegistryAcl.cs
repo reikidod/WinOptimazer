@@ -10,7 +10,7 @@ namespace WinOptimizer.Tweaks;
 /// </summary>
 internal static class RegistryAcl
 {
-    private const string PoliciesPrefix = @"SOFTWARE\\Policies\\";
+    private const string PoliciesPrefix = @"SOFTWARE\Policies\";
 
     public static bool CanRepair(RegistryEntry entry) =>
         entry.Hive == Microsoft.Win32.RegistryHive.LocalMachine
