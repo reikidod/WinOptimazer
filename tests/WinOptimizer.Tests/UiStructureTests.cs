@@ -59,10 +59,10 @@ public sealed class UiStructureTests
 
         foreach (var (key, value) in new[]
         {
-            ("BgWindowColor", "#111315"),
-            ("BgSidebarColor", "#171A1C"),
-            ("BgCardColor", "#1D2225"),
-            ("AccentColor", "#62C7ED")
+            ("BgWindowColor", "#0B1118"),
+            ("BgSidebarColor", "#0B1118"),
+            ("BgCardColor", "#131D26"),
+            ("AccentColor", "#39DDA7")
         })
         {
             Assert.Contains(Elements(theme, "Color"), element =>
@@ -89,7 +89,7 @@ public sealed class UiStructureTests
             Attribute(element, "Key") == "DashboardCard");
         Assert.Contains(Elements(dashboardCard, "Setter"), element =>
             Attribute(element, "Property") == "CornerRadius" &&
-            Attribute(element, "Value") == "10");
+            Attribute(element, "Value") == "16");
         Assert.Contains(Elements(dashboardCard, "Setter"), element =>
             Attribute(element, "Property") == "Effect" &&
             Attribute(element, "Value") == "{x:Null}");
@@ -105,7 +105,7 @@ public sealed class UiStructureTests
                 Attribute(element, "Key") == "BorderCard");
             Assert.Contains(Elements(borderCard, "Setter"), element =>
                 Attribute(element, "Property") == "CornerRadius" &&
-                Attribute(element, "Value") == "10");
+                Attribute(element, "Value") == "16");
         }
     }
 
@@ -174,19 +174,19 @@ public sealed class UiStructureTests
             Attribute(element, "Key") == "PageTitle");
         Assert.Contains(Elements(pageTitle, "Setter"), element =>
             Attribute(element, "Property") == "FontSize" &&
-            Attribute(element, "Value") == "29");
+            Attribute(element, "Value") == "28");
 
         var borderCard = Assert.Single(Elements(shared, "Style"), element =>
             Attribute(element, "Key") == "BorderCard");
         Assert.Contains(Elements(borderCard, "Setter"), element =>
             Attribute(element, "Property") == "CornerRadius" &&
-            Attribute(element, "Value") == "10");
+            Attribute(element, "Value") == "16");
 
         var hoverCard = Assert.Single(Elements(extras, "Style"), element =>
             Attribute(element, "Key") == "HoverCard");
         Assert.Contains(Elements(hoverCard, "Border"), element =>
             Attribute(element, "Name") == "Card" &&
-            Attribute(element, "CornerRadius") == "10" &&
+            Attribute(element, "CornerRadius") == "14" &&
             Attribute(element, "BorderThickness") == "1");
     }
 
@@ -339,24 +339,24 @@ public sealed class UiStructureTests
     }
 
     [Fact]
-    public void ThemeManager_RebuildsAtmosphereForSelectedTheme()
+    public void ThemeManager_UsesFrameRamEmeraldPalette()
     {
         var source = File.ReadAllText(Path.Combine(RepositoryRoot(), "dll/WinOptimizer.Settings/ThemeManager.cs"));
-        Assert.Contains("#62C7ED", source);
-        Assert.Contains("#111315", source);
-        Assert.Contains("#176B8A", source);
-        Assert.Contains("ELITE Graphite", source);
+        Assert.Contains("#39DDA7", source);
+        Assert.Contains("#0B1118", source);
+        Assert.Contains("#17996F", source);
+        Assert.Contains("FrameRAM Aurora", source);
     }
 
     [Fact]
-    public void SignalPalette_IsPresentInDarkTheme()
+    public void FrameRamPalette_IsPresentInDarkTheme()
     {
         var theme = File.ReadAllText(Path.Combine(RepositoryRoot(), "Themes/DarkTheme.xaml"));
-        Assert.Contains("#111315", theme);
-        Assert.Contains("#171A1C", theme);
-        Assert.Contains("#1D2225", theme);
-        Assert.Contains("#62C7ED", theme);
-        Assert.Contains("#176B8A", theme);
+        Assert.Contains("#0B1118", theme);
+        Assert.Contains("#0B1118", theme);
+        Assert.Contains("#131D26", theme);
+        Assert.Contains("#39DDA7", theme);
+        Assert.Contains("#17996F", theme);
         Assert.Contains("AccentButton", theme);
         Assert.Contains("NavButton", theme);
     }
