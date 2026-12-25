@@ -414,8 +414,11 @@ public sealed class MsStoreService : IMsStoreService
 
         foreach (var line in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
         {
-            var columns = Regex.Split(line.Trim(), @"\s{2,}");
-            if (columns.Any(column => string.Equals(column.Trim(), id, StringComparison.OrdinalIgnoreCase)))
+            // Формат winget list не гарантирует два пробела между Id и Version:
+            // в узких/локализованных таблицах соседние поля могут разделяться одним пробелом.
+            // Сравниваем отдельные токены строки, а не визуальные колонки.
+            var tokens = Regex.Split(line.Trim(), @"\s+");
+            if (tokens.Any(token => string.Equals(token.Trim(), id, StringComparison.OrdinalIgnoreCase)))
                 return true;
         }
 
