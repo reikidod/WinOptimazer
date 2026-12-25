@@ -8,7 +8,7 @@
         <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="16" />
         <Setter Property="Padding" Value="18,16" />
         <Setter Property="Margin" Value="0,0,0,12" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -35,7 +35,7 @@
 
     <!-- Небольшой «бейдж» с текстом -->
     <Style x:Key="Badge" TargetType="Border">
-        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="9,4" />
         <Setter Property="Margin" Value="0,0,7,0" />
         <Setter Property="Background" Value="{DynamicResource BgCardHoverBrush}" />
@@ -120,7 +120,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="8" />
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="3" />
                         <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3"
                                 HorizontalAlignment="Left" />
                         <Border x:Name="Marquee" Background="{TemplateBinding Foreground}" CornerRadius="3"
