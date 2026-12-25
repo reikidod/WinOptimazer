@@ -2,10 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:WinOptimizer.Views">
 
-    <!-- WinOptimizer Blue Control Center — website-aligned palette.
-         Layers: window (deepest) -> sidebar -> card -> card hover.
-         Brand accent = FrameRAM emerald #39DDA7. Used for selection, focus, primary actions, progress.
-         Status colours (success / warn / danger) only for state, never decoration. -->
+    <!-- FrameRAM-inspired Aurora — monochrome surfaces with an emerald accent.
+         Layers: window -> sidebar -> card -> elevated card.
+         Accent is reserved for selection, focus, primary actions, and progress.
+         Status colours are used for state, never as decoration. -->
     <Color x:Key="BgWindowColor">#0B1118</Color>
     <Color x:Key="BgSidebarColor">#0B1118</Color>
     <Color x:Key="BgCardColor">#131D26</Color>
@@ -63,7 +63,7 @@
     <!-- Text on slate surfaces (all pairs >= 4.5:1 on BgCard). -->
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F4F7FA" />
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A9B6C2" />
-    <SolidColorBrush x:Key="TextDimBrush" Color="#748390" />
+    <SolidColorBrush x:Key="TextDimBrush" Color="#7A8996" />
 
     <SolidColorBrush x:Key="SuccessBrush" Color="#39DDA7" />
     <SolidColorBrush x:Key="WarnBrush" Color="#F0B35C" />
