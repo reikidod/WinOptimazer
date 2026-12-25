@@ -234,6 +234,24 @@ public sealed class UiStructureTests
     }
 
     [Fact]
+    public void SharedControls_UseSoftSquareChecksAndFlatCards()
+    {
+        var extras = LoadView("Themes/DarkTheme.Extras.xaml");
+        var checkBox = Assert.Single(Elements(extras, "Border"), element =>
+            Attribute(element, "Name") == "Box");
+        Assert.Equal("5", Attribute(checkBox, "CornerRadius"));
+
+        var pages = LoadView("Views/MainWindowPages.xaml");
+        var selectionMarker = Assert.Single(Elements(pages, "Border"), element =>
+            Attribute(element, "Width") == "22" && Attribute(element, "Height") == "22");
+        Assert.Equal("6", Attribute(selectionMarker, "CornerRadius"));
+
+        var toggleCard = Assert.Single(Elements(pages, "Border"), element =>
+            Attribute(element, "Name") == "Card" && Attribute(element, "Padding") == "18,14");
+        Assert.Empty(Elements(toggleCard, "DropShadowEffect"));
+    }
+
+    [Fact]
     public void MainShell_UsesFrameRamSidebarNavigation()
     {
         var view = LoadView("Views/MainWindow.xaml");
