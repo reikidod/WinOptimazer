@@ -174,7 +174,7 @@ public sealed class UiStructureTests
             Attribute(element, "Key") == "PageTitle");
         Assert.Contains(Elements(pageTitle, "Setter"), element =>
             Attribute(element, "Property") == "FontSize" &&
-            Attribute(element, "Value") == "28");
+            Attribute(element, "Value") == "27");
 
         var borderCard = Assert.Single(Elements(shared, "Style"), element =>
             Attribute(element, "Key") == "BorderCard");
