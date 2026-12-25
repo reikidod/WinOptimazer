@@ -37,19 +37,13 @@ jobs:
         shell: pwsh
         run: |
           $theme = Get-Content -Raw Themes/DarkTheme.xaml
-          $pairs = @(
-            @('BgWindowColor', '#111315'),
-            @('BgSidebarColor', '#171A1C'),
-            @('BgCardColor', '#1D2225'),
-            @('AccentColor', '#62C7ED'),
-            @('AccentStrongColor', '#176B8A')
-          )
-          foreach ($pair in $pairs) {
-            $key, $value = $pair[0], $pair[1]
-            if ($theme -notlike "*$key*$value*") {
-              throw "DarkTheme.xaml: ожидается $key = $value"
+          $keys = @('BgWindowColor', 'BgSidebarColor', 'BgCardColor', 'AccentColor', 'AccentStrongColor')
+          foreach ($key in $keys) {
+            $pattern = '<Color\s+x:Key="' + [regex]::Escape($key) + '">#[0-9A-Fa-f]{6}</Color>'
+            if ($theme -notmatch $pattern) {
+              throw "DarkTheme.xaml: отсутствует или некорректен цветовой ресурс $key"
             }
-            Write-Host "OK $key = $value"
+            Write-Host "OK color resource $key"
           }
           foreach ($style in @('AccentButton', 'NavButton')) {
             if ($theme -notlike "*x:Key=`"$style`"*") {

@@ -249,6 +249,26 @@ public sealed class GameDiscoveryService : IGameDiscoveryService
         }
     }
 
+    /// <summary>
+    /// Безопасно получает каталоги первого уровня. Directory.GetDirectories материализует
+    /// результат внутри try, поэтому ошибки доступа не вылетают позже во время foreach.
+    /// </summary>
+    private static IReadOnlyList<string> EnumerateDirectoriesSafe(string root)
+    {
+        if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root))
+            return Array.Empty<string>();
+
+        try
+        {
+            return Directory.GetDirectories(root, "*", SearchOption.TopDirectoryOnly);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error($"Enumerate game directories in {root}", ex);
+            return Array.Empty<string>();
+        }
+    }
+
     private static string? FindBestExe(string root, int maxDepth = 3)
     {
         if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return null;

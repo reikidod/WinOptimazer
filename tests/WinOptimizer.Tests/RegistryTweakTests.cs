@@ -56,4 +56,42 @@ public sealed class RegistryTweakTransactionalRevertTests
             if (File.Exists(backupPath + ".tmp")) File.Delete(backupPath + ".tmp");
         }
     }
+
+    [Fact]
+    public void Revert_WhenValueAlreadyMatchesAndNoBackupExists_PreservesPreExistingValue()
+    {
+        var subKey = $@"Software\WinOptimizer.Tests\RegistryTweak\{Guid.NewGuid():N}";
+        var backupPath = Path.Combine(Path.GetTempPath(), $"WinOptimizer-{Guid.NewGuid():N}.json");
+        using var hive = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
+
+        try
+        {
+            using (var key = hive.CreateSubKey(subKey, writable: true))
+            {
+                Assert.NotNull(key);
+                key!.SetValue("Enabled", 0, RegistryValueKind.DWord);
+            }
+
+            var entry = new RegistryEntry(RegistryHive.CurrentUser, subKey, "Enabled",
+                RegistryValueKind.DWord, TweakValue: 0, DefaultValue: 1);
+            var info = new TweakInfo("pre-existing-value-test", "Test", "Test",
+                EvidenceLevel.Reasoned, "Unit test", RequiresReboot: false);
+            var tweak = new RegistryTweak(info, new[] { entry }, new BackupStore(backupPath));
+
+            tweak.Apply();
+            Assert.True(tweak.IsApplied());
+
+            tweak.Revert();
+
+            using var verify = hive.OpenSubKey(subKey, writable: false);
+            Assert.NotNull(verify);
+            Assert.Equal(0, verify!.GetValue("Enabled"));
+        }
+        finally
+        {
+            hive.DeleteSubKeyTree(subKey, throwOnMissingSubKey: false);
+            if (File.Exists(backupPath)) File.Delete(backupPath);
+            if (File.Exists(backupPath + ".tmp")) File.Delete(backupPath + ".tmp");
+        }
+    }
 }

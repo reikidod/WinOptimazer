@@ -69,4 +69,37 @@ public sealed class TweakRiskTests
         public void Apply() { }
         public void Revert() { }
     }
+
+    [Fact]
+    public void CatalogDoesNotExposeNetworkTweaksWithUnimplementedOrIncorrectMechanisms()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "WinOptimizer-NetworkTweaks-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var ids = TweakCatalog.Create(new BackupStore(path)).Select(tweak => tweak.Info.Id).ToHashSet();
+            Assert.DoesNotContain("tcp-autotuning-normal", ids);
+            Assert.DoesNotContain("disable-wifi-power-saving", ids);
+            Assert.Contains("hibernate-off", ids);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void HibernateTweakIsACommandBasedReversibleTweak()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "WinOptimizer-Hibernate-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var info = new TweakInfo("hibernate-test", "Гибернация", "Тест", EvidenceLevel.Reasoned, "Тест", true);
+            var tweak = new HibernateTweak(info, new BackupStore(path));
+            Assert.True(tweak.RequiresRestorePoint);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
 }
