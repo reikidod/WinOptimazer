@@ -65,7 +65,8 @@ public partial class MainWindow : Window
 
     private void OnSidebarWidthChanged(double width)
     {
-        SidebarColumn.Width = new GridLength(0);
+        SidebarColumn.Width = new GridLength(Math.Max(0, width));
+        SidebarPanel.Visibility = width > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
