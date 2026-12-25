@@ -42,6 +42,13 @@ public sealed class RegistryTweak : ITweak
             {
                 RegistryAccess.Write(entry, entry.Kind, entry.TweakValue);
                 written.Add(entry);
+
+                // Успешный SetValue ещё не доказывает, что в реестре осталось нужное значение.
+                // Считываем его обратно; при несовпадении общий catch откатит уже записанные параметры.
+                if (!RegistryAccess.Matches(RegistryAccess.Read(entry), entry))
+                {
+                    throw new IOException($"Проверка записи не пройдена: {entry.FullKey}\\{entry.Name}.");
+                }
             }
         }
         catch
@@ -160,6 +167,16 @@ public sealed class RegistryTweak : ITweak
                 if (earlier is not null)
                 {
                     result.Add(earlier);
+                }
+                else
+                {
+                    // Значение уже было таким до первого запуска WinOptimizer.
+                    // Сохраняем его как исходное, иначе Revert ошибочно подставит DefaultValue
+                    // или удалит параметр, которого приложение вообще не меняло.
+                    result.Add(current is { } existing
+                        ? new SavedValue(entry.FullKey, entry.Name, existing.Kind.ToString(),
+                            RegistryAccess.Serialize(existing), Existed: true)
+                        : new SavedValue(entry.FullKey, entry.Name, entry.Kind.ToString(), Data: null, Existed: false));
                 }
 
                 continue;
