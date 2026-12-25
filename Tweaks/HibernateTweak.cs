@@ -44,7 +44,12 @@ public sealed class HibernateTweak : ITweak
     public void Revert()
     {
         var saved = _backup.Get(Info.Id)?.FirstOrDefault(v => v.Key == BackupKey && v.Name == "enabled");
-        var wasEnabled = saved is null || !bool.TryParse(saved.Data, out var value) || value;
+        // Если WinOptimizer не сохранял исходное состояние, откат не должен
+        // включать гибернацию, отключённую пользователем до запуска приложения.
+        if (saved is null) return;
+
+        if (!bool.TryParse(saved.Data, out var wasEnabled))
+            throw new InvalidDataException("В резервной копии отсутствует исходное состояние гибернации.");
 
         RunPowerCfg(wasEnabled ? "/hibernate on" : "/hibernate off");
 
