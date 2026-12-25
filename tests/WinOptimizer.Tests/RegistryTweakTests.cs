@@ -60,7 +60,7 @@ public sealed class RegistryTweakTransactionalRevertTests
     [Fact]
     public void Revert_WhenValueAlreadyMatchesAndNoBackupExists_PreservesPreExistingValue()
     {
-        var subKey = $@"Software\\WinOptimizer.Tests\\RegistryTweak\\{Guid.NewGuid():N}";
+        var subKey = $@"Software\WinOptimizer.Tests\RegistryTweak\{Guid.NewGuid():N}";
         var backupPath = Path.Combine(Path.GetTempPath(), $"WinOptimizer-{Guid.NewGuid():N}.json");
         using var hive = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
 
