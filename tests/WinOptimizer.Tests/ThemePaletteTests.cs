@@ -41,19 +41,19 @@ public class ThemePaletteTests
     }
 
     [Fact]
-    public void EliteTheme_IsDefaultAndUsesCyanPalette()
+    public void FrameRamTheme_IsDefaultAndUsesEmeraldPalette()
     {
         Assert.Equal("aurora", ThemeManager.DefaultTheme);
         Assert.Equal("aurora", ThemeManager.Themes[0].Id);
 
         var palette = ThemeManager.Find("aurora").Palette;
-        Assert.Equal("#111315", palette.BgWindow);
-        Assert.Equal("#1D2225", palette.BgCard);
-        Assert.Equal("#62C7ED", palette.Accent);
-        Assert.Equal("#176B8A", palette.AccentStrong);
+        Assert.Equal("#0B1118", palette.BgWindow);
+        Assert.Equal("#131D26", palette.BgCard);
+        Assert.Equal("#39DDA7", palette.Accent);
+        Assert.Equal("#17996F", palette.AccentStrong);
         Assert.False(palette.IsLight);
         Assert.True(ThemeManager.Contrast(palette.TextDim, palette.BgCard) >= 4.5);
-        Assert.True(ThemeManager.Contrast("#FFFFFF", "#176B8A") >= 4.5);
+        Assert.True(ThemeManager.Contrast("#071810", "#39DDA7") >= 4.5);
     }
 
     [Fact]
