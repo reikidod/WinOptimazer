@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Единая система контурных иконок WinOptimizer: 24 px, круглые окончания, холодный белый + синий акцент. -->
+    <!-- Единая система контурных иконок WinOptimizer: 24 px, круглые окончания, светлый контур + изумрудный акцент. -->
     <Pen x:Key="IconOutlinePen" Brush="#F4F7FA" Thickness="1.8" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
     <Pen x:Key="IconActionPen" Brush="#0B1118" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
     <Pen x:Key="IconAccentPen" Brush="#39DDA7" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
