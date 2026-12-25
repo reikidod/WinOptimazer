@@ -172,7 +172,7 @@ public sealed class MsStoreService : IMsStoreService
 
             var (sourceCode, sources) = await RunWingetAsync("source list", ct, timeoutMs: 30_000).ConfigureAwait(false);
             var hasStore = sourceCode == 0
-                && Regex.IsMatch(sources, @"(?im)^\\s*msstore\\s+");
+                && Regex.IsMatch(sources, @"(?im)^\s*msstore\s+");
             var msg = hasStore
                 ? $"winget {_wingetVersion} работает, источник Microsoft Store подключён."
                 : sourceCode != 0
