@@ -39,7 +39,7 @@ jobs:
           $theme = Get-Content -Raw Themes/DarkTheme.xaml
           $keys = @('BgWindowColor', 'BgSidebarColor', 'BgCardColor', 'AccentColor', 'AccentStrongColor')
           foreach ($key in $keys) {
-            $pattern = '<Color\\s+x:Key="' + [regex]::Escape($key) + '">#[0-9A-Fa-f]{6}</Color>'
+            $pattern = '<Color\s+x:Key="' + [regex]::Escape($key) + '">#[0-9A-Fa-f]{6}</Color>'
             if ($theme -notmatch $pattern) {
               throw "DarkTheme.xaml: отсутствует или некорректен цветовой ресурс $key"
             }
