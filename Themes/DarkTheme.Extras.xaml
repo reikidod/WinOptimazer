@@ -75,7 +75,7 @@
                                 <ColumnDefinition Width="18" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="4"
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="12"
                                     BorderThickness="1.2" BorderBrush="{DynamicResource BorderHoverBrush}"
                                     Background="Transparent" VerticalAlignment="Center">
                                 <Path x:Name="Tick" Data="M 3,8 L 6.5,11.5 L 13,4.5"
@@ -346,7 +346,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBoxItem">
-                    <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}"
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
                         <ContentPresenter />
                     </Border>
