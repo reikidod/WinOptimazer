@@ -234,29 +234,28 @@ public sealed class UiStructureTests
     }
 
     [Fact]
-    public void MainShell_UsesELITEHorizontalNavigationInsteadOfLegacySidebar()
+    public void MainShell_UsesFrameRamSidebarNavigation()
     {
         var view = LoadView("Views/MainWindow.xaml");
         var root = Assert.Single(Elements(view, "Grid"), element =>
             Attribute(element, "Name") == "RootGrid");
+
         Assert.Contains(Elements(root, "ColumnDefinition"), element =>
-            Attribute(element, "Width") == "0");
+            Attribute(element, "Width") == "240");
 
         var sidebar = Assert.Single(Elements(root, "Border"), element =>
             Attribute(element, "Name") == "SidebarPanel");
-        Assert.Equal("Collapsed", Attribute(sidebar, "Visibility"));
+        Assert.Equal("Visible", Attribute(sidebar, "Visibility"));
 
-        var navigation = Assert.Single(Elements(view, "Style"), element =>
-            Attribute(element, "Key") == "EliteTopNav");
-        Assert.Contains(Elements(view, "RadioButton"), element =>
-            Attribute(element, "Content") == "Главная" &&
+        Assert.Contains(Elements(sidebar, "RadioButton"), element =>
+            Attribute(element, "Style") == "{StaticResource SidebarNavigationButton}" &&
+            Attribute(element, "IsChecked") == "{Binding IsDashboardPage, Mode=TwoWay}");
+
+        Assert.DoesNotContain(Elements(view, "RadioButton"), element =>
             Attribute(element, "Style") == "{StaticResource EliteTopNav}");
-        Assert.Contains(Elements(view, "RadioButton"), element =>
-            Attribute(element, "Content") == "Игры" &&
-            Attribute(element, "Style") == "{StaticResource EliteTopNav}");
-        Assert.Contains(Elements(navigation, "Setter"), element =>
-            Attribute(element, "Property") == "Padding" &&
-            Attribute(element, "Value") == "13,10");
+
+        Assert.Contains(Elements(view, "TextBlock"), element =>
+            Attribute(element, "Text") == "Центр управления");
     }
 
     [Fact]
