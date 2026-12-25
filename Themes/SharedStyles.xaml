@@ -22,7 +22,7 @@
 
     <!-- Заголовок страницы и подзаголовок -->
     <Style x:Key="PageTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontSize" Value="27" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -36,7 +36,7 @@
     <!-- Небольшой «бейдж» с текстом -->
     <Style x:Key="Badge" TargetType="Border">
         <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="9,4" />
+        <Setter Property="Padding" Value="10,5" />
         <Setter Property="Margin" Value="0,0,7,0" />
         <Setter Property="Background" Value="{DynamicResource BgCardHoverBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
@@ -120,7 +120,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="3" />
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="6" />
                         <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3"
                                 HorizontalAlignment="Left" />
                         <Border x:Name="Marquee" Background="{TemplateBinding Foreground}" CornerRadius="3"
