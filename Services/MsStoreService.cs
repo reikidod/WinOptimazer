@@ -46,22 +46,6 @@ public interface IMsStoreService
 /// </summary>
 public sealed class MsStoreService : IMsStoreService
 {
-    // Идентификаторы тех же программ в общем репозитории winget: запасной путь, если Microsoft Store
-    // в регионе или на этом ПК не отдаёт пакет (например, Spotify в Store недоступен в ряде стран).
-    private static readonly Dictionary<string, string> WingetAlternatives = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["9NCBCSZSJRSB"] = "Spotify.Spotify",
-        ["9NKSQGP7F2NH"] = "WhatsApp.WhatsApp",
-        ["9N0DX20HK701"] = "Microsoft.WindowsTerminal",
-        ["9PB2MZ1ZMB1S"] = "Apple.iTunes",
-        ["9NCVDN91XZQP"] = "Python.Python.3.12",
-        ["9NBLGGH4NNS1"] = "Microsoft.AppInstaller",
-        ["9NFTCH6J7FHV"] = "Microsoft.PowerAutomateDesktop",
-    };
-
-    internal static string? AlternativeWingetId(StoreAppInfo app) =>
-        WingetAlternatives.TryGetValue(app.ProductId ?? app.Id, out var id) ? id : null;
-
     public IReadOnlyList<StoreAppInfo> Featured { get; } =
     [
         new("9N0DX20HK701", "Windows Terminal", "Microsoft Corporation", "msstore",
@@ -155,7 +139,10 @@ public sealed class MsStoreService : IMsStoreService
                 CreateNoWindow = true,
             });
             if (p is null) return null;
+            // Читаем оба перенаправленных потока параллельно, иначе заполненный stderr
+            // может заблокировать winget до истечения таймаута.
             var stdout = p.StandardOutput.ReadToEndAsync();
+            var stderr = p.StandardError.ReadToEndAsync();
             if (!p.WaitForExit(timeoutMs))
             {
                 try { p.Kill(true); } catch { /* уже завершился */ }
@@ -163,6 +150,7 @@ public sealed class MsStoreService : IMsStoreService
             }
 
             var text = stdout.GetAwaiter().GetResult().Trim();
+            _ = stderr.GetAwaiter().GetResult();
             return p.ExitCode == 0 && text.Length > 0 ? text.Split('\n')[0].Trim() : null;
         }
         catch
@@ -295,7 +283,6 @@ public sealed class MsStoreService : IMsStoreService
 
         if (!IsWingetAvailable())
         {
-            // Локальный фильтр избранного
             return Featured
                 .Where(a => a.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
                             || a.Id.Contains(query, StringComparison.OrdinalIgnoreCase)
@@ -305,27 +292,36 @@ public sealed class MsStoreService : IMsStoreService
 
         try
         {
-            // winget search --source msstore --accept-source-agreements
+            // Каталог этой страницы — именно Microsoft Store. Не подмешиваем результаты
+            // community-репозитория winget под видом приложений Store.
             var args =
                 $"search \"{query.Replace("\"", "")}\" --source msstore --accept-source-agreements --disable-interactivity";
             var (code, output) = await RunWingetAsync(args, ct).ConfigureAwait(false);
-            var parsed = ParseWingetTable(output);
-            if (parsed.Count > 0)
-                return parsed;
+            if (code != 0 && !NotFound(output))
+            {
+                Logger.Error($"Microsoft Store search failed (code {code}): {TrimOutput(output)}");
+                return Featured
+                    .Where(a => a.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                                || a.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
 
-            // fallback without source filter
-            args = $"search \"{query.Replace("\"", "")}\" --accept-source-agreements --disable-interactivity";
-            (_, output) = await RunWingetAsync(args, ct).ConfigureAwait(false);
-            parsed = ParseWingetTable(output);
+            var parsed = ParseWingetTable(output);
             return parsed.Count > 0 ? parsed : Featured
-                .Where(a => a.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .Where(a => a.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                            || a.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
                 .ToList();
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch (Exception ex)
         {
             Logger.Error("Store search failed", ex);
             return Featured
-                .Where(a => a.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .Where(a => a.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                            || a.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
     }
@@ -335,54 +331,49 @@ public sealed class MsStoreService : IMsStoreService
     {
         try
         {
+            if (!string.Equals(app.Source, "msstore", StringComparison.OrdinalIgnoreCase))
+            {
+                return (false, "Это приложение найдено не в Microsoft Store. Установка из другого источника здесь не выполняется.");
+            }
+
             if (!IsWingetAvailable())
                 return (false, "winget не найден. Нажмите «Установить winget» на этой странице.");
 
-            progress?.Report($"{app.Name}: подготовка…");
+            var id = app.ProductId ?? app.Id;
+            if (!Regex.IsMatch(id, @"^[0-9A-Z]{12}$", RegexOptions.IgnoreCase))
+                return (false, "Некорректный идентификатор приложения Microsoft Store.");
+
+            progress?.Report($"{app.Name}: подготовка установки…");
             void OnLine(string line) => progress?.Report($"{app.Name}: {line}");
 
-            var id = app.Id.Replace("\"", "");
-            var source = string.IsNullOrEmpty(app.Source) ? "" : $" --source {app.Source}";
-            var common = " --accept-package-agreements --accept-source-agreements --disable-interactivity";
-
+            const string common = " --accept-package-agreements --accept-source-agreements --disable-interactivity";
             var (code, output) = await RunWingetAsync(
-                $"install --id \"{id}\" --exact{source}{common}", ct, timeoutMs: 900_000, onLine: OnLine).ConfigureAwait(false);
-            if (IsInstallSuccess(code, output))
-                return (true, SuccessMessage(app, code, output));
+                $"install --id \"{id}\" --source msstore{common}",
+                ct, timeoutMs: 900_000, onLine: OnLine).ConfigureAwait(false);
 
-            // Id не найден или источник капризничает — пробуем по имени, потом без указания источника
-            if (NotFound(output))
+            if (!IsInstallSuccess(code, output))
             {
-                (code, output) = await RunWingetAsync(
-                    $"install --name \"{app.Name.Replace("\"", "")}\" --exact{source}{common}", ct, 900_000, OnLine).ConfigureAwait(false);
-                if (IsInstallSuccess(code, output))
-                    return (true, SuccessMessage(app, code, output));
+                Logger.Error($"winget msstore install {id}: code {code}\n{TrimOutput(output)}");
+                var hint = NotFound(output)
+                    ? "\n\nПакет недоступен в Microsoft Store для вашего региона или аккаунта. Откройте карточку приложения в Store."
+                    : "";
+                return (false, $"Не удалось установить «{app.Name}» из Microsoft Store (код {code}).\n\n{TrimOutput(output)}{hint}");
             }
 
-            if (!string.IsNullOrEmpty(source))
+            // Не доверяем только коду завершения: проверяем точный ID в списке установленных
+            // пакетов именно источника msstore.
+            progress?.Report($"{app.Name}: проверяю результат установки…");
+            var verified = await IsInstalledInStoreAsync(id, ct).ConfigureAwait(false);
+            if (!verified)
             {
-                (code, output) = await RunWingetAsync(
-                    $"install --id \"{id}\" --exact{common}", ct, 900_000, OnLine).ConfigureAwait(false);
-                if (IsInstallSuccess(code, output))
-                    return (true, SuccessMessage(app, code, output));
+                return (false,
+                    $"{app.Name}: winget завершился без ошибки, но пакет не найден в списке установленных приложений Store. " +
+                    "Не считаю установку подтверждённой. Проверьте Microsoft Store или откройте карточку приложения.");
             }
 
-            // Store не отдал пакет — пробуем тот же пакет из репозитория winget.
-            var alt = AlternativeWingetId(app);
-            if (alt is not null && NotFound(output))
-            {
-                progress?.Report($"{app.Name}: в Store не найдено, ищу в репозитории winget…");
-                (code, output) = await RunWingetAsync(
-                    $"install --id \"{alt}\" --exact --source winget{common}", ct, 900_000, OnLine).ConfigureAwait(false);
-                if (IsInstallSuccess(code, output))
-                    return (true, SuccessMessage(app, code, output));
-            }
-
-            Logger.Error($"winget install {app.Id}: код {code}\n{TrimOutput(output)}");
-            var hint = NotFound(output)
-                ? "\n\nПакет недоступен в Microsoft Store для вашего региона или аккаунта. Нажмите «Открыть в Microsoft Store» или скачайте программу с сайта разработчика."
-                : "";
-            return (false, $"Не удалось установить «{app.Name}» через winget (код {code}).\n\n{TrimOutput(output)}{hint}");
+            return (true, IsAlreadyInstalled(code, output)
+                ? $"{app.Name}: приложение уже установлено (проверено через Microsoft Store)."
+                : $"{app.Name}: установка подтверждена — пакет найден среди установленных приложений Store.");
         }
         catch (OperationCanceledException)
         {
@@ -393,6 +384,31 @@ public sealed class MsStoreService : IMsStoreService
             Logger.Error("Store install failed", ex);
             return (false, ex.Message);
         }
+    }
+
+    private static async Task<bool> IsInstalledInStoreAsync(string id, CancellationToken ct)
+    {
+        var (code, output) = await RunWingetAsync(
+            $"list --id \"{id}\" --exact --source msstore --disable-interactivity",
+            ct, timeoutMs: 60_000).ConfigureAwait(false);
+        return code == 0 && IsInstalledListOutput(output, id);
+    }
+
+    internal static bool IsInstalledListOutput(string output, string id)
+    {
+        if (string.IsNullOrWhiteSpace(output)
+            || output.Contains("No installed package found", StringComparison.OrdinalIgnoreCase)
+            || output.Contains("Не найден установленный пакет", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        foreach (var line in output.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var columns = Regex.Split(line.Trim(), @"\\s{2,}");
+            if (columns.Any(column => string.Equals(column.Trim(), id, StringComparison.OrdinalIgnoreCase)))
+                return true;
+        }
+
+        return false;
     }
 
     // Коды winget: 0x8A150061 — уже установлено, 0x8A15002B — обновление не требуется.
