@@ -26,10 +26,10 @@ public static class ThemeManager
 
     public static readonly IReadOnlyList<ThemeInfo> Themes =
     [
-        // WinOptimizer ELITE: графитовая основа и голубой акцент интерфейса.
-        // ID aurora сохранён, чтобы не сбрасывать выбор темы у существующих установок.
-        new("aurora", "ELITE Graphite", new("#111315", "#171A1C", "#1D2225", "#272F33", "#343D42", "#46535A", "#62C7ED", "#176B8A", "#2A343C",
-            "#F2F5F3", "#B5C0BA", "#8E9B94", "#2FD49A", "#D6AD6A", "#D97878", "#97A39B")),
+        // FrameRAM-inspired monochrome base with an emerald accent.
+        // ID aurora is preserved so existing installations keep their selected theme.
+        new("aurora", "FrameRAM Aurora", new("#0B1118", "#0B1118", "#131D26", "#192631", "#2A3A46", "#465966", "#39DDA7", "#17996F", "#293A45",
+            "#F4F7FA", "#A9B6C2", "#7A8996", "#39DDA7", "#F2B84B", "#F16C78", "#8591A8")),
         new("dark", "Тёмная", new("#1B1C1F", "#202225", "#2A2C31", "#353840", "#3A3D44", "#7F8CA3", "#8AAAD8", "#4B6CA3", "#3A3D44",
             "#F2F3F5", "#C2C6CE", "#A9AEB9", "#7FB38F", "#D2AE6D", "#EE8B8B", "#9AA0AB")),
         new("light", "Светлая", new("#F6FAFF", "#FFFFFF", "#FFFFFF", "#EAF5FF", "#DCEBFA", "#72C9F0", "#009BD8", "#0078D4", "#DCEBFA",
@@ -115,7 +115,7 @@ public static class ThemeManager
             Set(app, "WarnBrush", p.Warn);
             Set(app, "DangerBrush", p.Danger);
             Set(app, "NeutralBrush", p.Neutral);
-            Set(app, "TextOnAccentBrush", Contrast("#FFFFFF", accent) >= Contrast("#07141B", accent) ? "#FFFFFF" : "#07141B");
+            Set(app, "TextOnAccentBrush", Contrast("#FFFFFF", accent) >= Contrast("#071810", accent) ? "#FFFFFF" : "#071810");
             Set(app, "BrandCyanBrush", accent);
             Set(app, "BrandRedBrush", accentStrong);
             Set(app, "BrandActionBrush", accent);

@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   themes:
-    name: Themes — palette, tokens, structure
+    name: Themes — FrameRAM palette, tokens, structure
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -33,16 +33,16 @@ jobs:
           dotnet restore tests/WinOptimizer.Tests/WinOptimizer.Tests.csproj
           if ($LASTEXITCODE -ne 0) { throw 'Не удалось восстановить тесты' }
 
-      - name: Validate DarkTheme ELITE tokens
+      - name: Validate DarkTheme FrameRAM tokens
         shell: pwsh
         run: |
           $theme = Get-Content -Raw Themes/DarkTheme.xaml
           $pairs = @(
-            @('BgWindowColor', '#111315'),
-            @('BgSidebarColor', '#171A1C'),
-            @('BgCardColor', '#1D2225'),
-            @('AccentColor', '#62C7ED'),
-            @('AccentStrongColor', '#176B8A')
+            @('BgWindowColor', '#0B1118'),
+            @('BgSidebarColor', '#0B1118'),
+            @('BgCardColor', '#131D26'),
+            @('AccentColor', '#39DDA7'),
+            @('AccentStrongColor', '#17996F')
           )
           foreach ($pair in $pairs) {
             $key, $value = $pair[0], $pair[1]
@@ -67,17 +67,17 @@ jobs:
           if ($lines -lt 200) {
             throw "DarkTheme.xaml слишком короткий ($lines строк) — возможна обрезка"
           }
-          Write-Host "DarkTheme.xaml ELITE tokens и стили в порядке ($lines строк)"
+          Write-Host "DarkTheme.xaml FrameRAM tokens и стили в порядке ($lines строк)"
 
-      - name: Validate ThemeManager ELITE palette
+      - name: Validate ThemeManager FrameRAM palette
         shell: pwsh
         run: |
           $src = Get-Content -Raw dll/WinOptimizer.Settings/ThemeManager.cs
-          if ($src -notmatch '#62C7ED') { throw 'ThemeManager: акцент #62C7ED не найден' }
-          if ($src -notmatch '#111315') { throw 'ThemeManager: BgWindow #111315 не найден' }
-          if ($src -notmatch '#176B8A') { throw 'ThemeManager: AccentStrong #176B8A не найден' }
-          if ($src -notmatch 'ELITE Graphite') { throw 'ThemeManager: имя темы ELITE Graphite не найдено' }
-          Write-Host 'ThemeManager aurora/ELITE Graphite palette is valid'
+          if ($src -notmatch '#39DDA7') { throw 'ThemeManager: акцент #39DDA7 не найден' }
+          if ($src -notmatch '#0B1118') { throw 'ThemeManager: BgWindow #0B1118 не найден' }
+          if ($src -notmatch '#17996F') { throw 'ThemeManager: AccentStrong #17996F не найден' }
+          if ($src -notmatch 'FrameRAM Aurora') { throw 'ThemeManager: имя темы FrameRAM Aurora не найдено' }
+          Write-Host 'ThemeManager FrameRAM Aurora palette is valid'
 
       - name: Guard UiStructureTests is complete
         shell: pwsh
@@ -86,13 +86,13 @@ jobs:
           $lines = (Get-Content $path).Count
           $text = Get-Content -Raw $path
           if ($lines -lt 200) {
-            throw "UiStructureTests.cs обрезан ($lines строк). Восстановите полный файл (см. commit 69cc17a) и обновите цвета ELITE."
+            throw "UiStructureTests.cs обрезан ($lines строк). Восстановите полный файл и обновите FrameRAM assertions."
           }
           if ($text -like '*PLACEHOLDER*' -or $text -like '*Remainder of file must be restored*') {
             throw 'UiStructureTests.cs содержит заглушку — восстановите полный файл'
           }
-          if ($text -notlike '*#111315*' -or $text -notlike '*#62C7ED*') {
-            throw 'UiStructureTests.cs: ожидаются ELITE-цвета #111315 / #62C7ED в ассертах'
+          if ($text -notlike '*#0B1118*' -or $text -notlike '*#39DDA7*') {
+            throw 'UiStructureTests.cs: ожидаются FrameRAM-цвета #0B1118 / #39DDA7 в ассертах'
           }
           Write-Host "UiStructureTests.cs OK ($lines строк)"
 
