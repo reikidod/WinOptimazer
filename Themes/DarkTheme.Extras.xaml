@@ -75,7 +75,7 @@
                                 <ColumnDefinition Width="18" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="12"
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="5"
                                     BorderThickness="1.2" BorderBrush="{DynamicResource BorderHoverBrush}"
                                     Background="Transparent" VerticalAlignment="Center">
                                 <Path x:Name="Tick" Data="M 3,8 L 6.5,11.5 L 13,4.5"
