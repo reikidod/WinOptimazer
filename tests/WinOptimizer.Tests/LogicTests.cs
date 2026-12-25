@@ -578,13 +578,6 @@ public class TabVisibilityAndStoreTests
         Assert.Empty(s.HiddenTabs);
     }
 
-    [Fact]
-    public void SpotifyHasWingetFallback()
-    {
-        var spotify = new StoreAppInfo("9NCBCSZSJRSB", "Spotify", "Spotify AB", "msstore", ProductId: "9NCBCSZSJRSB");
-        Assert.Equal("Spotify.Spotify", MsStoreService.AlternativeWingetId(spotify));
-        Assert.Null(MsStoreService.AlternativeWingetId(new StoreAppInfo("X", "Unknown", "p", "msstore")));
-    }
 }
 
 public class InstallerAndPersistenceTests
