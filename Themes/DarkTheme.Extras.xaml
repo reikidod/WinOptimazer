@@ -69,7 +69,7 @@
                 <ControlTemplate TargetType="CheckBox">
                     <Border x:Name="Surface" Background="{DynamicResource BgCardBrush}"
                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                            CornerRadius="9" Padding="{TemplateBinding Padding}">
+                            CornerRadius="11" Padding="{TemplateBinding Padding}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="18" />
@@ -119,7 +119,7 @@
                 <ControlTemplate TargetType="ContentControl">
                     <Border x:Name="Card" Background="{DynamicResource BgCardBrush}"
                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                            CornerRadius="10" Padding="13,12" SnapsToDevicePixels="True">
+                            CornerRadius="14" Padding="13,12" SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
