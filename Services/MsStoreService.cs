@@ -170,11 +170,14 @@ public sealed class MsStoreService : IMsStoreService
                 return new WingetStatus(false, null, null, false,
                     "winget не найден. Нажмите «Установить winget» — приложение поставит App Installer.");
 
-            var (_, sources) = await RunWingetAsync("source list", ct, timeoutMs: 30_000).ConfigureAwait(false);
-            var hasStore = sources.Contains("msstore", StringComparison.OrdinalIgnoreCase);
+            var (sourceCode, sources) = await RunWingetAsync("source list", ct, timeoutMs: 30_000).ConfigureAwait(false);
+            var hasStore = sourceCode == 0
+                && Regex.IsMatch(sources, @"(?im)^\\s*msstore\\s+");
             var msg = hasStore
                 ? $"winget {_wingetVersion} работает, источник Microsoft Store подключён."
-                : $"winget {_wingetVersion} найден, но источник msstore отсутствует. Нажмите «Починить winget».";
+                : sourceCode != 0
+                    ? $"winget {_wingetVersion} найден, но не удалось проверить источники (код {sourceCode})."
+                    : $"winget {_wingetVersion} найден, но источник msstore отсутствует. Нажмите «Починить winget».";
             return new WingetStatus(true, _wingetVersion, path, hasStore, msg);
         }, ct).ConfigureAwait(false);
     }
@@ -207,8 +210,16 @@ public sealed class MsStoreService : IMsStoreService
                     }
 
                     progress?.Report("Устанавливаю App Installer…");
-                    await RunPowerShellAsync($"Add-AppxPackage -Path '{bundle}' -ForceApplicationShutdown", ct, 300_000)
+                    var installResult = await RunPowerShellAsync(
+                        $"Add-AppxPackage -Path '{bundle}' -ForceApplicationShutdown", ct, 300_000)
                         .ConfigureAwait(false);
+                    if (installResult.Code != 0 && ResolveWingetPath(forceRefresh: true) is null)
+                    {
+                        Logger.Error($"App Installer install failed (code {installResult.Code}): {TrimOutput(installResult.Output)}");
+                        OpenUri("ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1");
+                        return (false, "Не удалось установить App Installer автоматически. Открыта его официальная страница в Microsoft Store.\n\n"
+                            + TrimOutput(installResult.Output));
+                    }
                 }
 
                 if (ResolveWingetPath(forceRefresh: true) is null)
