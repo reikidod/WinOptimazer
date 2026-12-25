@@ -47,7 +47,7 @@
                                         <Border x:Name="HeaderBorder" Background="{TemplateBinding Background}"
                                                 BorderBrush="{TemplateBinding BorderBrush}"
                                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                                CornerRadius="12" Padding="{TemplateBinding Padding}">
+                                                CornerRadius="16" Padding="{TemplateBinding Padding}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
@@ -114,7 +114,7 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Margin="0,0,12,16">
-                    <Border Background="{DynamicResource AccentBrush}" CornerRadius="6" Padding="9,4"
+                    <Border Background="{DynamicResource AccentBrush}" CornerRadius="14" Padding="9,4"
                             HorizontalAlignment="Left" Margin="0,0,0,10">
                         <TextBlock Text="ЦЕНТР УПРАВЛЕНИЯ" FontSize="10.5" FontWeight="Bold"
                                    Foreground="White" />
@@ -351,10 +351,10 @@
                                                     CommandParameter="{Binding Id}" AutomationProperties.Name="{Binding Name}">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="Frame" CornerRadius="10" BorderThickness="2" Padding="8"
+                                                        <Border x:Name="Frame" CornerRadius="14" BorderThickness="2" Padding="8"
                                                                 BorderBrush="{DynamicResource BorderBrush}" Background="{Binding BgBrush}">
                                                             <StackPanel>
-                                                                <Border Height="34" CornerRadius="6" Background="{Binding CardBrush}">
+                                                                <Border Height="34" CornerRadius="14" Background="{Binding CardBrush}">
                                                                     <Ellipse Width="14" Height="14" Fill="{Binding AccentBrush}"
                                                                              HorizontalAlignment="Left" Margin="10,0,0,0" />
                                                                 </Border>
