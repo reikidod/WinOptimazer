@@ -37,4 +37,21 @@ public sealed class MsStoreServiceTests
     {
         Assert.False(MsStoreService.IsInstalledListOutput(output, "9NCBCSZSJRSB"));
     }
+
+    [Theory]
+    [InlineData("9NCBCSZSJRSB")]
+    [InlineData("XP9KHM4BK9FZ7Q")]
+    public void IsStoreProductId_AcceptsMicrosoftStoreProductIds(string id)
+    {
+        Assert.True(MsStoreService.IsStoreProductId(id));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Microsoft.PowerToys")]
+    [InlineData("store id with spaces")]
+    public void IsStoreProductId_RejectsNonStoreIds(string id)
+    {
+        Assert.False(MsStoreService.IsStoreProductId(id));
+    }
 }
