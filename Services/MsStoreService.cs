@@ -401,9 +401,9 @@ public sealed class MsStoreService : IMsStoreService
             || output.Contains("Не найден установленный пакет", StringComparison.OrdinalIgnoreCase))
             return false;
 
-        foreach (var line in output.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var line in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
         {
-            var columns = Regex.Split(line.Trim(), @"\\s{2,}");
+            var columns = Regex.Split(line.Trim(), @"\s{2,}");
             if (columns.Any(column => string.Equals(column.Trim(), id, StringComparison.OrdinalIgnoreCase)))
                 return true;
         }
