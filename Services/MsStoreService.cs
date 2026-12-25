@@ -351,7 +351,7 @@ public sealed class MsStoreService : IMsStoreService
                 return (false, "winget не найден. Нажмите «Установить winget» на этой странице.");
 
             var id = app.ProductId ?? app.Id;
-            if (!Regex.IsMatch(id, @"^[0-9A-Z]{12}$", RegexOptions.IgnoreCase))
+            if (!IsStoreProductId(id))
                 return (false, "Некорректный идентификатор приложения Microsoft Store.");
 
             progress?.Report($"{app.Name}: подготовка установки…");
@@ -577,9 +577,9 @@ public sealed class MsStoreService : IMsStoreService
             }
 
             if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(id) || id.Contains(' ')) continue;
-            if (source.Length == 0) source = Regex.IsMatch(id, @"^[0-9A-Z]{12}$") ? "msstore" : "winget";
+            if (source.Length == 0) source = IsStoreProductId(id) ? "msstore" : "winget";
 
-            list.Add(new StoreAppInfo(id, name, "", source, ProductId: Regex.IsMatch(id, @"^[0-9A-Z]{12}$") ? id : null));
+            list.Add(new StoreAppInfo(id, name, "", source, ProductId: IsStoreProductId(id) ? id : null));
             if (list.Count >= 40) break;
         }
         return list;
@@ -596,10 +596,13 @@ public sealed class MsStoreService : IMsStoreService
         return c;
     }
 
+    internal static bool IsStoreProductId(string? id) =>
+        !string.IsNullOrWhiteSpace(id) && Regex.IsMatch(id, @"^[0-9A-Z]{8,20}$", RegexOptions.IgnoreCase);
+
     private static string? ProductIdOf(StoreAppInfo app)
     {
         if (!string.IsNullOrEmpty(app.ProductId)) return app.ProductId;
-        return Regex.IsMatch(app.Id, @"^[0-9A-Z]{12}$") ? app.Id : null;
+        return IsStoreProductId(app.Id) ? app.Id : null;
     }
 
     public async Task<StoreMetadata?> GetMetadataAsync(StoreAppInfo app, CancellationToken ct = default)
