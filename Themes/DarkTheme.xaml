@@ -29,14 +29,14 @@
     <SolidColorBrush x:Key="AccentStrongBrush" Color="{StaticResource AccentStrongColor}" />
     <SolidColorBrush x:Key="AccentSoftBrush" Color="{StaticResource AccentSoftColor}" />
     <SolidColorBrush x:Key="TrackOffBrush" Color="{StaticResource TrackOffColor}" />
-    <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextOnAccentBrush" Color="#071810" />
 
     <!-- Brand keys kept for compatibility with existing pages; they follow the accent (ThemeManager overrides them per theme). -->
     <SolidColorBrush x:Key="BrandCyanBrush" Color="#39DDA7" />
     <SolidColorBrush x:Key="BrandRedBrush" Color="#17996F" />
     <LinearGradientBrush x:Key="BrandGradientBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#39DDA7" Offset="0" />
-        <GradientStop Color="#17996F" Offset="1" />
+        <GradientStop Color="#22C995" Offset="0" />
+        <GradientStop Color="#55E5B5" Offset="1" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="BrandActionBrush" Color="#39DDA7" />
 
@@ -90,7 +90,7 @@
                             CornerRadius="12"
                             SnapsToDevicePixels="True">
                         <Grid>
-                            <Border x:Name="Highlight" Background="White" Opacity="0" CornerRadius="4" IsHitTestVisible="False" />
+                            <Border x:Name="Highlight" Background="White" Opacity="0" CornerRadius="11" IsHitTestVisible="False" />
                             <ContentPresenter Margin="{TemplateBinding Padding}"
                                               HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
